@@ -4,7 +4,7 @@
 |---|---|
 | Phiên bản | v0, 2026-12-04. Danh sách lớp theo Road v2.0; quy tắc vẽ theo Road v1.0 (Day 11) |
 | Người giữ | Khánh. Từ sau khi chốt v0, mọi thay đổi đi qua form CR-…, coach duyệt, ghi `changelog.md` → v1 |
-| Dữ liệu | Clip dashcam nhóm tự thu thập (`slides/CREDITS.md`) · ___ fps · ___×___ px · CVAT track mode, frame step 1 |
+| Dữ liệu | Clip dashcam nhóm tự thu thập (`slides/CREDITS.md`) · 5 fps (An cắt) · ___×___ px · CVAT track mode, frame step 1 |
 | Phạm vi | Chỉ 4 lớp dưới đây. Không gán xe, người và các lớp Road khác |
 
 ## 1. Lớp, đơn vị track, thuộc tính
