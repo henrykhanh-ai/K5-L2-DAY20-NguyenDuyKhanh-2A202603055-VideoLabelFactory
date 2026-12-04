@@ -3,11 +3,29 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from cvat_video import (
     compare_annotations, hungarian_max, load_annotation, polygon_iou,
 )
+from prelabel_video import (
+    Detection, TrackResult, associate_tracks, class_ids, write_cvat_xml,
+)
+
+
+class PixelMask:
+    def __init__(self, pixels):
+        self.pixels = set(pixels)
+
+    def __and__(self, other):
+        return PixelMask(self.pixels & other.pixels)
+
+    def __or__(self, other):
+        return PixelMask(self.pixels | other.pixels)
+
+    def sum(self):
+        return len(self.pixels)
 
 
 def cvat_xml(box_right: str = "10", attr: str = "red", outside: str = "") -> str:
@@ -132,6 +150,46 @@ class CvatToolTests(unittest.TestCase):
                 capture_output=True, text=True, check=True,
             )
             self.assertIn("Decision: Rework", result.stdout)
+
+    def test_prelabel_export_is_readable_cvat_video_xml(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "prelabel.xml"
+            track = TrackResult(1, "traffic_light", "box", [{
+                "frame": 0,
+                "points": (1.0, 2.0, 10.0, 12.0),
+                "attributes": {"color": "red", "facing": "front", "type": "vehicle"},
+            }])
+            write_cvat_xml(path, "clip_01", 3, {1: track}, (640, 360))
+            annotation = load_annotation(path)
+            self.assertEqual(annotation.frame_count, 3)
+            self.assertEqual(annotation.objects_at(1)[0].attributes["color"], "red")
+            self.assertIsNone(annotation.tracks[0].at(2))
+            root = ET.parse(path).getroot()
+            self.assertEqual(root.findtext("./meta/task/original_size/width"), "640")
+            self.assertEqual(root.findtext("./meta/task/segments/segment/stop"), "2")
+
+    def test_prelabel_closes_missing_tracks_and_does_not_reuse_their_ids(self):
+        detection = Detection(
+            0, "lane", "polyline", PixelMask({1, 2}),
+            (0.0, 0.0, 1.0, 1.0), {},
+        )
+        reappeared = Detection(
+            4, "lane", "polyline", PixelMask({1, 2}),
+            (0.0, 0.0, 1.0, 1.0), {},
+        )
+        tracks = associate_tracks([detection, reappeared], 0.1, [0, 2, 4])
+        self.assertEqual(sorted(tracks), [1, 2])
+        self.assertTrue(tracks[1].states[-1]["outside"])
+        self.assertEqual(tracks[1].states[-1]["frame"], 2)
+
+    def test_mask2former_label_ids_match_issue_classes(self):
+        result = class_ids({
+            2: "Curb", 13: "Road", 14: "Service Lane",
+            24: "Lane Marking - General", 48: "Traffic Light",
+        })
+        self.assertEqual(result["lane"], [24])
+        self.assertEqual(result["drivable"], [13, 14])
+        self.assertEqual(result["traffic_light"], [48])
 
 
 if __name__ == "__main__":
