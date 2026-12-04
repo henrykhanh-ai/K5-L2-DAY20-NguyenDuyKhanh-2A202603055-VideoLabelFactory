@@ -1,57 +1,56 @@
 {
   "overall": {
-    "a_objects": 379,
-    "b_objects": 619,
-    "matches": 287,
-    "precision": 0.46365105008077545,
-    "recall": 0.7572559366754618,
-    "f1": 0.5751503006012024
+    "a_objects": 346,
+    "b_objects": 423,
+    "matches": 118,
+    "precision": 0.2789598108747045,
+    "recall": 0.34104046242774566,
+    "f1": 0.3068920676202861
   },
   "per_class": {
     "drivable": {
-      "a": 100,
-      "b": 231,
-      "tp": 8,
-      "precision": 0.03463203463203463,
-      "recall": 0.08,
-      "f1": 0.04833836858006042
+      "a": 50,
+      "b": 100,
+      "tp": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
     },
     "lane": {
-      "a": 44,
-      "b": 109,
-      "tp": 44,
-      "precision": 0.4036697247706422,
-      "recall": 1.0,
-      "f1": 0.5751633986928104
+      "a": 41,
+      "b": 70,
+      "tp": 8,
+      "precision": 0.11428571428571428,
+      "recall": 0.1951219512195122,
+      "f1": 0.14414414414414414
     },
     "traffic_light": {
-      "a": 51,
+      "a": 63,
       "b": 51,
-      "tp": 51,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0
+      "tp": 11,
+      "precision": 0.21568627450980393,
+      "recall": 0.1746031746031746,
+      "f1": 0.19298245614035087
     },
     "traffic_sign": {
-      "a": 184,
-      "b": 228,
-      "tp": 184,
-      "precision": 0.8070175438596491,
-      "recall": 1.0,
-      "f1": 0.8932038834951457
+      "a": 192,
+      "b": 202,
+      "tp": 99,
+      "precision": 0.4900990099009901,
+      "recall": 0.515625,
+      "f1": 0.5025380710659898
     }
   },
   "kappa": {
-    "area_type": null,
-    "color": 1.0,
-    "facing": 1.0,
-    "group": 1.0,
+    "color": 0.3666666666666667,
+    "facing": 0.49771689497716964,
+    "group": 0.3653846153846154,
     "kind": null,
-    "position": 0.6378600823045266,
+    "position": 0.0,
     "style": null,
     "type": null
   },
-  "mean_polyline_deviation_px": 0.0,
-  "attribute_transitions": 21,
-  "id_mapping_disagreements": 3
+  "mean_polyline_deviation_px": 2.18241363636363,
+  "attribute_transitions": 11,
+  "id_mapping_disagreements": 2
 }
