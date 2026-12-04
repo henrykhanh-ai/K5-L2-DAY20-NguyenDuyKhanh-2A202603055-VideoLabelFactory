@@ -1,4 +1,5 @@
 import csv
+import json
 import subprocess
 import sys
 import tempfile
@@ -11,7 +12,13 @@ from cvat_video import (
     compare_annotations, hungarian_max, load_annotation, polygon_iou,
 )
 from prelabel_video import (
-    Detection, TrackResult, associate_tracks, class_ids, write_cvat_xml,
+    Detection, LABELS, TrackResult, _stabilize_colors, assign_lane_positions,
+    associate_tracks, build_tracks, class_ids, geometry_meets_guideline,
+    load_attribute_defaults, write_cvat_xml,
+)
+from check_tracks import inspect_annotation
+from create_cvat_tasks import (
+    build_plan, create_tasks, discover_videos, main as create_cvat_tasks_main,
 )
 from make_clips import SourceRecord, expected_frame_names, load_sources, validate_dataset
 
@@ -35,6 +42,8 @@ def cvat_xml(box_right: str = "10", attr: str = "red", outside: str = "") -> str
 <annotations>
   <meta><task><size>3</size></task></meta>
   <track id="1" label="traffic_light">
+    <attribute name="type">vehicle</attribute>
+    <attribute name="facing">front</attribute>
     <box frame="0" xtl="0" ytl="0" xbr="{box_right}" ybr="10" keyframe="1">
       <attribute name="color">{attr}</attribute>
     </box>
@@ -55,6 +64,7 @@ class CvatToolTests(unittest.TestCase):
             state = annotation.objects_at(1)[0]
             self.assertEqual(state.points, (0.0, 0.0, 10.0, 10.0))
             self.assertEqual(state.attributes["color"], "red")
+            self.assertEqual(state.attributes["facing"], "front")
 
     def test_polygon_iou_for_identical_and_disjoint_shapes(self):
         square = (0, 0, 10, 0, 10, 10, 0, 10)
@@ -173,33 +183,139 @@ class CvatToolTests(unittest.TestCase):
             annotation = load_annotation(path)
             self.assertEqual(annotation.frame_count, 3)
             self.assertEqual(annotation.objects_at(1)[0].attributes["color"], "red")
+            self.assertEqual(annotation.objects_at(1)[0].attributes["facing"], "front")
+            self.assertEqual(annotation.unsupported, [])
             self.assertIsNone(annotation.tracks[0].at(2))
             root = ET.parse(path).getroot()
             self.assertEqual(root.findtext("./meta/task/original_size/width"), "640")
             self.assertEqual(root.findtext("./meta/task/segments/segment/stop"), "2")
+            self.assertEqual(root.findtext("./meta/task/labels/label[name='traffic_light']/type"), "rectangle")
+            self.assertEqual(root.findtext("./track/attribute[@name='facing']"), "front")
+            self.assertIsNone(root.find("./track/box/attribute[@name='facing']"))
 
-    def test_prelabel_closes_missing_tracks_and_does_not_reuse_their_ids(self):
+    def test_prelabel_keeps_id_for_ten_hidden_frames(self):
         detection = Detection(
             0, "lane", "polyline", PixelMask({1, 2}),
             (0.0, 0.0, 1.0, 1.0), {},
         )
         reappeared = Detection(
-            4, "lane", "polyline", PixelMask({1, 2}),
+            11, "lane", "polyline", PixelMask({1, 2}),
             (0.0, 0.0, 1.0, 1.0), {},
         )
-        tracks = associate_tracks([detection, reappeared], 0.1, [0, 2, 4])
+        tracks = associate_tracks([detection, reappeared], 0.1, list(range(12)))
+        self.assertEqual(sorted(tracks), [1])
+        self.assertEqual(sum(bool(state.get("occluded")) for state in tracks[1].states), 10)
+        self.assertEqual(tracks[1].states[-1]["frame"], 11)
+
+    def test_prelabel_opens_new_id_after_more_than_ten_hidden_frames(self):
+        detection = Detection(
+            0, "lane", "polyline", PixelMask({1, 2}),
+            (0.0, 0.0, 1.0, 1.0), {},
+        )
+        reappeared = Detection(
+            12, "lane", "polyline", PixelMask({1, 2}),
+            (0.0, 0.0, 1.0, 1.0), {},
+        )
+        tracks = associate_tracks([detection, reappeared], 0.1, list(range(13)))
         self.assertEqual(sorted(tracks), [1, 2])
-        self.assertTrue(tracks[1].states[-1]["outside"])
-        self.assertEqual(tracks[1].states[-1]["frame"], 2)
+        outside = next(state for state in tracks[1].states if state.get("outside"))
+        self.assertEqual(outside["frame"], 11)
+
+    def test_sam_track_builder_applies_ten_frame_occlusion_rule(self):
+        source = TrackResult(1, "lane", "polyline", [{
+            "frame": 0, "points": (500.0, 300.0, 480.0, 100.0),
+            "attributes": {"position": "L1", "style": "solid", "color": "white", "kind": "single"},
+            "mask": PixelMask({1}),
+        }])
+        masks = {0: {1: PixelMask({1})}, 11: {1: PixelMask({1})}}
+        frames = [type("Frame", (), {"width": 1280})() for _ in range(12)]
+        with patch("prelabel_video._geometry", side_effect=lambda mask, *_: [(mask, source.states[0]["points"])]), \
+             patch("prelabel_video._attributes_for_frame", return_value=dict(source.states[0]["attributes"])):
+            result = build_tracks(
+                {1: source}, 12, frames, {"lane": source.states[0]["attributes"]},
+                None, None, propagated=masks, min_area=1,
+            )
+        self.assertEqual(sorted(result), [1])
+        self.assertEqual(
+            sum(bool(state.get("occluded")) for state in result[1].states), 10,
+        )
+        self.assertFalse(any(state.get("outside") for state in result[1].states))
+
+    def test_track_qc_flags_duplicate_direct_drivable_tracks(self):
+        xml = """<annotations><meta><task><size>2</size></task></meta>
+<track id="1" label="drivable"><attribute name="area_type">direct</attribute>
+<polygon frame="0" points="10,10;30,10;30,30;10,30" />
+<polygon frame="1" points="10,10;30,10;30,30;10,30" /></track>
+<track id="2" label="drivable"><attribute name="area_type">direct</attribute>
+<polygon frame="0" points="40,10;60,10;60,30;40,30" />
+<polygon frame="1" points="40,10;60,10;60,30;40,30" /></track></annotations>"""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "annotation.xml"
+            path.write_text(xml, encoding="utf-8")
+            findings = inspect_annotation(load_annotation(path), 2)
+        self.assertTrue(any("expected at most one" in message for _, _, message in findings))
+
+    def test_guideline_schema_defaults_load_from_labels_v0_json(self):
+        config = Path(__file__).resolve().parents[1] / "configs" / "labels_v0.json"
+        defaults = load_attribute_defaults(config)
+        self.assertEqual(set(defaults), {"lane", "drivable", "traffic_light", "traffic_sign"})
+        self.assertEqual(defaults["lane"]["position"], "L1")
+        self.assertEqual(defaults["traffic_sign"]["group"], "other")
+        self.assertEqual(LABELS["traffic_sign"]["label_type"], "rectangle")
+
+    def test_guideline_geometry_thresholds(self):
+        self.assertFalse(geometry_meets_guideline("traffic_light", 10, 7, (0, 0, 10, 7)))
+        self.assertTrue(geometry_meets_guideline("traffic_sign", 2, 8, (0, 0, 2, 8)))
+        self.assertFalse(geometry_meets_guideline("lane", 1, 19, (0, 0, 0, 19)))
+        self.assertTrue(geometry_meets_guideline("lane", 1, 20, (0, 0, 0, 20)))
+
+    def test_lane_position_uses_bottommost_point_and_image_center(self):
+        detections = [
+            Detection(0, "lane", "polyline", None, (500, 300, 480, 100), {}),
+            Detection(0, "lane", "polyline", None, (300, 300, 320, 100), {}),
+            Detection(0, "lane", "polyline", None, (800, 300, 820, 100), {}),
+            Detection(0, "lane", "polyline", None, (1000, 300, 980, 100), {}),
+            Detection(0, "lane", "polyline", None, (100, 300, 120, 100), {}),
+        ]
+        assign_lane_positions(detections, 1280)
+        self.assertEqual(
+            [item.attributes["position"] for item in detections],
+            ["L1", "L2", "R1", "R2", "other"],
+        )
+
+    def test_light_color_stabilizer_handles_short_noise_and_yellow_flashing(self):
+        self.assertEqual(
+            _stabilize_colors(["red", "yellow", "yellow", "red"]),
+            ["red", "red", "red", "red"],
+        )
+        self.assertEqual(
+            _stabilize_colors(["yellow", "off", "yellow", "off", "yellow"]),
+            ["yellow"] * 5,
+        )
+
+    def test_no_sam_track_builder_stabilizes_light_colors(self):
+        track = TrackResult(1, "traffic_light", "box", [
+            {"frame": frame, "points": (0.0, 0.0, 8.0, 8.0),
+             "attributes": {"color": color, "type": "vehicle", "facing": "front"}}
+            for frame, color in enumerate(("red", "yellow", "yellow", "red"))
+        ])
+        result = build_tracks({1: track}, 4, [], {}, None, None)
+        self.assertEqual(
+            [state["attributes"]["color"] for state in result[1].states],
+            ["red"] * 4,
+        )
 
     def test_mask2former_label_ids_match_issue_classes(self):
         result = class_ids({
             2: "Curb", 13: "Road", 14: "Service Lane",
             24: "Lane Marking - General", 48: "Traffic Light",
+            50: "Traffic Sign (front)", 51: "Traffic Sign (back)",
         })
         self.assertEqual(result["lane"], [24])
         self.assertEqual(result["drivable"], [13, 14])
         self.assertEqual(result["traffic_light"], [48])
+        self.assertEqual(result["traffic_sign"], [50, 51])
+        self.assertNotIn("road_curb", result)
 
     def test_sources_csv_requires_nonempty_source_and_license_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -248,6 +364,80 @@ class CvatToolTests(unittest.TestCase):
             ), patch("make_clips.probe_image_sequence", return_value=[(1280, 720), (640, 360)]):
                 errors, _, _ = validate_dataset([source], root, 2, 1280, 5.0)
             self.assertTrue(any("expected width 1280, found 640x360" in error for error in errors))
+
+    def test_cvat_task_script_discovers_videos_in_natural_order(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "clip_10.mp4").touch()
+            (root / "clip_02.MP4").touch()
+            (root / "contact_sheet.jpg").touch()
+            (root / "frames").mkdir()
+            videos = discover_videos(root)
+        self.assertEqual([path.name for path in videos], ["clip_02.MP4", "clip_10.mp4"])
+        self.assertEqual(
+            build_plan(videos, "Lab 20"),
+            [
+                {"name": "Lab 20 clip_02", "input_file": str(videos[0])},
+                {"name": "Lab 20 clip_10", "input_file": str(videos[1])},
+            ],
+        )
+
+    def test_cvat_task_script_preview_writes_plan_without_sdk(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "clip_01.mp4").touch()
+            report = root / "report.json"
+            result = create_cvat_tasks_main([
+                str(root), "--host", "https://cvat.example.com",
+                "--project-id", "12", "--report", str(report),
+            ])
+            data = json.loads(report.read_text(encoding="utf-8"))
+        self.assertEqual(result, 0)
+        self.assertEqual(data["status"], "preview")
+        self.assertEqual(data["tasks"][0]["name"], "clip_01")
+        self.assertNotIn("task_id", data["tasks"][0])
+
+    def test_cvat_task_script_uploads_one_video_per_project_task(self):
+        class FakeTaskRequest:
+            def __init__(self, **kwargs):
+                self.kwargs = kwargs
+
+        class FakeResourceType:
+            LOCAL = "local"
+
+        class FakeTasks:
+            def __init__(self):
+                self.calls = []
+
+            def create_from_data(self, **kwargs):
+                self.calls.append(kwargs)
+                return type("Task", (), {
+                    "id": len(self.calls), "size": 50,
+                })()
+
+        fake_tasks = FakeTasks()
+        client = type("Client", (), {"tasks": fake_tasks})()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            videos = []
+            for name in ("clip_01.mp4", "clip_02.mp4"):
+                video = root / name
+                video.touch()
+                videos.append(video)
+            report = root / "tasks.json"
+            created = create_tasks(
+                client, FakeTaskRequest, FakeResourceType, "https://cvat.example.com/",
+                7, build_plan(videos, ""), 1, report,
+            )
+            data = json.loads(report.read_text(encoding="utf-8"))
+        self.assertEqual(len(created), 2)
+        self.assertEqual(data["status"], "completed")
+        self.assertEqual(data["tasks"][1]["url"], "https://cvat.example.com/tasks/2")
+        self.assertEqual(fake_tasks.calls[0]["spec"].kwargs, {
+            "name": "clip_01", "project_id": 7,
+        })
+        self.assertEqual(fake_tasks.calls[0]["resources"], [str(videos[0])])
+        self.assertEqual(fake_tasks.calls[0]["data_params"], {"frame_step": 1})
 
 
 if __name__ == "__main__":

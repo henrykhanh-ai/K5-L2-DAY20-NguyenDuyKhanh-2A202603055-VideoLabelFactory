@@ -23,41 +23,57 @@ IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp"}
 LABELS = {
     "lane": {
         "kind": "polyline",
-        "color": "#e74c3c",
+        "label_type": "polyline",
+        "color": "#ffd400",
         "attributes": {
-            "position": (["L1", "R1", "L2", "R2", "other"], "other"),
-            "style": (["solid", "dashed"], "solid"),
-            "color": (["white", "yellow", "other"], "white"),
-            "kind": (["single", "double"], "single"),
+            "position": {"values": ["L1", "R1", "L2", "R2", "other"], "default": "L1", "mutable": True},
+            "style": {"values": ["solid", "dashed"], "default": "solid", "mutable": True},
+            "color": {"values": ["white", "yellow", "other"], "default": "white", "mutable": False},
+            "kind": {"values": ["single", "double"], "default": "single", "mutable": False},
         },
-    },
-    "road_curb": {
-        "kind": "polyline",
-        "color": "#f39c12",
-        "attributes": {},
     },
     "drivable": {
         "kind": "polygon",
-        "color": "#2ecc71",
-        "attributes": {"area_type": (["direct", "alternative"], "direct")},
+        "label_type": "polygon",
+        "color": "#2ca02c",
+        "attributes": {
+            "area_type": {"values": ["direct", "alternative"], "default": "direct", "mutable": False},
+        },
     },
     "traffic_light": {
         "kind": "box",
-        "color": "#3498db",
+        "label_type": "rectangle",
+        "color": "#d62728",
         "attributes": {
-            "color": (["red", "yellow", "green", "off", "unknown"], "unknown"),
-            "type": (["vehicle", "pedestrian", "beacon"], "vehicle"),
-            "facing": (["front", "side", "back"], "front"),
+            "color": {"values": ["red", "yellow", "green", "off", "unknown"], "default": "unknown", "mutable": True},
+            "type": {"values": ["vehicle", "pedestrian", "beacon"], "default": "vehicle", "mutable": False},
+            "facing": {"values": ["front", "side", "back"], "default": "front", "mutable": False},
+        },
+    },
+    "traffic_sign": {
+        "kind": "box",
+        "label_type": "rectangle",
+        "color": "#1f77b4",
+        "attributes": {
+            "group": {
+                "values": ["prohibitory", "mandatory", "warning", "information", "supplementary", "other"],
+                "default": "other", "mutable": False,
+            },
+            "facing": {"values": ["front", "side", "back"], "default": "front", "mutable": False},
         },
     },
 }
 
 MAPILLARY_CLASSES = {
     "lane": {"lane marking - general", "lane marking general"},
-    "road_curb": {"curb"},
     "drivable": {"road", "service lane"},
     "traffic_light": {"traffic light"},
+    "traffic_sign": {"traffic sign", "traffic sign (front)", "traffic sign (back)"},
 }
+
+OCCLUSION_TOLERANCE_FRAMES = 10
+MIN_BOX_HEIGHT_PX = 8
+MIN_LANE_LENGTH_PX = 20
 
 
 @dataclass
@@ -125,7 +141,10 @@ def class_ids(id2label: dict[Any, str]) -> dict[str, list[int]]:
 
 def load_attribute_defaults(config_path: Path | None) -> dict[str, dict[str, str]]:
     defaults = {
-        label: {name: spec[1] for name, spec in details["attributes"].items()}
+        label: {
+            name: spec["default"]
+            for name, spec in details["attributes"].items()
+        }
         for label, details in LABELS.items()
     }
     if config_path is None:
@@ -133,29 +152,58 @@ def load_attribute_defaults(config_path: Path | None) -> dict[str, dict[str, str
     if not config_path.is_file():
         raise ValueError(f"Label config does not exist: {config_path}")
     data = json.loads(config_path.read_text(encoding="utf-8"))
-    raw_labels = data.get("labels", data)
+    raw_labels = data.get("labels", data) if isinstance(data, dict) else data
     if isinstance(raw_labels, list):
         raw_labels = {
             item.get("name"): item for item in raw_labels if isinstance(item, dict)
         }
     if not isinstance(raw_labels, dict):
         raise ValueError("Label config must contain a 'labels' object or list")
+    unknown_labels = set(raw_labels) - set(LABELS)
+    missing_labels = set(LABELS) - set(raw_labels)
+    if unknown_labels or missing_labels:
+        raise ValueError(
+            f"Label config mismatch; missing={sorted(missing_labels)}, "
+            f"unsupported={sorted(unknown_labels)}"
+        )
     for label, details in raw_labels.items():
-        if label not in defaults or not isinstance(details, dict):
-            continue
-        attributes = details.get("attributes", {})
-        if not isinstance(attributes, dict):
-            continue
+        if not isinstance(details, dict):
+            raise ValueError(f"Label config entry {label!r} must be an object")
+        if details.get("color") != LABELS[label]["color"]:
+            raise ValueError(f"Label config color mismatch for {label}")
+        if details.get("type") != LABELS[label]["label_type"]:
+            raise ValueError(f"Label config geometry type mismatch for {label}")
+        raw_attributes = details.get("attributes", [])
+        if isinstance(raw_attributes, list):
+            attributes = {
+                item.get("name"): item for item in raw_attributes if isinstance(item, dict)
+            }
+        elif isinstance(raw_attributes, dict):
+            attributes = raw_attributes
+        else:
+            raise ValueError(f"Attributes for {label} must be a list or object")
+        expected_attributes = LABELS[label]["attributes"]
+        if set(attributes) != set(expected_attributes):
+            raise ValueError(
+                f"Attribute config mismatch for {label}; "
+                f"expected={sorted(expected_attributes)}, actual={sorted(attributes)}"
+            )
         for name, spec in attributes.items():
-            if name not in defaults[label]:
-                continue
-            if isinstance(spec, dict) and spec.get("default") is not None:
-                value = str(spec["default"])
-            elif isinstance(spec, str):
-                value = spec
-            else:
-                continue
-            allowed = LABELS[label]["attributes"][name][0]
+            if not isinstance(spec, dict):
+                raise ValueError(f"Attribute {label}.{name} must be an object")
+            if not {"default_value", "values", "mutable", "input_type"} <= set(spec):
+                raise ValueError(f"Attribute config is incomplete for {label}.{name}")
+            value = str(spec["default_value"])
+            allowed = spec["values"]
+            if isinstance(allowed, str):
+                allowed = allowed.splitlines()
+            allowed = [str(item) for item in allowed]
+            if allowed != expected_attributes[name]["values"]:
+                raise ValueError(f"Attribute values mismatch for {label}.{name}")
+            if bool(spec["mutable"]) != expected_attributes[name]["mutable"]:
+                raise ValueError(f"Attribute mutability mismatch for {label}.{name}")
+            if spec["input_type"] != "select":
+                raise ValueError(f"Attribute input type must be select for {label}.{name}")
             if value not in allowed:
                 raise ValueError(f"Invalid default {label}.{name}={value!r}; expected one of {allowed}")
             defaults[label][name] = value
@@ -174,14 +222,33 @@ def associate_tracks(
     frame_indices: list[int] | None = None,
 ) -> dict[int, TrackResult]:
     tracks: dict[int, TrackResult] = {}
-    previous: list[Detection] = []
+    active: dict[int, Detection] = {}
     next_id = 1
     by_frame: dict[int, list[Detection]] = {}
     for detection in detections:
         by_frame.setdefault(detection.frame, []).append(detection)
     frames = sorted(set(by_frame) | set(frame_indices or []))
+
+    def interpolate_recorded_occlusion(
+        track: TrackResult, old: Detection, new: Detection,
+    ) -> None:
+        if len(old.points) != len(new.points):
+            return
+        for state in track.states:
+            if old.frame < state["frame"] < new.frame and state.get("occluded"):
+                ratio = (state["frame"] - old.frame) / (new.frame - old.frame)
+                state["points"] = tuple(
+                    first + (last - first) * ratio
+                    for first, last in zip(old.points, new.points)
+                )
+                state["attributes"] = dict(old.attributes)
+
     for frame in frames:
         current = by_frame.get(frame, [])
+        previous = [
+            detection for detection in active.values()
+            if frame - detection.frame - 1 <= OCCLUSION_TOLERANCE_FRAMES
+        ]
         scores = [
             [
                 _mask_iou(old.mask, new.mask) if old.label == new.label else -1.0
@@ -197,14 +264,33 @@ def associate_tracks(
                 current[new_index].track_id = previous[old_index].track_id
                 matched_current.add(new_index)
                 matched_previous.add(old_index)
-        for old_index, old in enumerate(previous):
-            if old_index not in matched_previous:
-                tracks[old.track_id].states.append({
-                    "frame": frame,
+        matched_ids = {previous[index].track_id for index in matched_previous}
+        for track_id, old in list(active.items()):
+            track = tracks[track_id]
+            if track_id in matched_ids:
+                new = current[next(
+                    index for index in matched_current
+                    if current[index].track_id == track_id
+                )]
+                interpolate_recorded_occlusion(track, old, new)
+                active[track_id] = new
+            elif frame - old.frame > OCCLUSION_TOLERANCE_FRAMES:
+                track.states.append({
+                    "frame": old.frame + OCCLUSION_TOLERANCE_FRAMES + 1,
                     "points": old.points,
-                    "attributes": old.attributes,
+                    "attributes": dict(old.attributes),
                     "outside": True,
                 })
+                del active[track_id]
+            else:
+                if not any(state["frame"] == frame for state in track.states):
+                    track.states.append({
+                        "frame": frame,
+                        "points": old.points,
+                        "attributes": dict(old.attributes),
+                        "occluded": True,
+                    })
+
         for index, detection in enumerate(current):
             if index not in matched_current:
                 detection.track_id = next_id
@@ -216,10 +302,12 @@ def associate_tracks(
             track.states.append({
                 "frame": detection.frame,
                 "points": detection.points,
-                "attributes": detection.attributes,
+                "attributes": dict(detection.attributes),
                 "mask": detection.mask,
             })
-        previous = current
+            active[detection.track_id] = detection
+    for track in tracks.values():
+        track.states.sort(key=lambda state: state["frame"])
     return tracks
 
 
@@ -246,10 +334,81 @@ def _classify_light_color(image, mask, cv2) -> str:
 
 def _stabilize_colors(values: list[str]) -> list[str]:
     stable = list(values)
-    for index in range(1, len(values) - 1):
-        if values[index] not in {"unknown", "off"} and values[index - 1] == values[index + 1] != values[index]:
-            stable[index] = values[index - 1]
+    index = 0
+    while index < len(values):
+        end = index + 1
+        while end < len(values) and values[end] == values[index]:
+            end += 1
+        if (
+            index > 0 and end < len(values)
+            and values[index] not in {"unknown"}
+            and values[index - 1] == values[end]
+            and end - index <= 2
+        ):
+            stable[index:end] = [values[index - 1]] * (end - index)
+        index = end
+
+    index = 0
+    while index < len(values):
+        if values[index] not in {"yellow", "off"}:
+            index += 1
+            continue
+        end = index
+        while end < len(values) and values[end] in {"yellow", "off"}:
+            end += 1
+        flash = values[index:end]
+        if len(flash) >= 4 and all(
+            flash[item] != flash[item - 1] for item in range(1, len(flash))
+        ) and flash.count("yellow") >= 2 and flash.count("off") >= 2:
+            stable[index:end] = ["yellow"] * len(flash)
+        index = end
     return stable
+
+
+def polyline_length(points: tuple[float, ...]) -> float:
+    vertices = list(zip(points[::2], points[1::2]))
+    return sum(
+        ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+        for (x1, y1), (x2, y2) in zip(vertices, vertices[1:])
+    )
+
+
+def geometry_meets_guideline(
+    label: str, width: float, height: float, points: tuple[float, ...],
+) -> bool:
+    if label in {"traffic_light", "traffic_sign"}:
+        return height >= MIN_BOX_HEIGHT_PX
+    if label == "lane":
+        return polyline_length(points) >= MIN_LANE_LENGTH_PX
+    return True
+
+
+def _bottom_x(points: tuple[float, ...]) -> float:
+    vertices = list(zip(points[::2], points[1::2]))
+    return max(vertices, key=lambda point: point[1])[0]
+
+
+def assign_lane_positions(detections: list[Detection], frame_width: int) -> None:
+    by_frame: dict[int, list[Detection]] = {}
+    for detection in detections:
+        if detection.label == "lane":
+            by_frame.setdefault(detection.frame, []).append(detection)
+    center_x = frame_width / 2
+    for lanes in by_frame.values():
+        left = sorted(
+            (item for item in lanes if _bottom_x(item.points) < center_x),
+            key=lambda item: _bottom_x(item.points), reverse=True,
+        )
+        right = sorted(
+            (item for item in lanes if _bottom_x(item.points) >= center_x),
+            key=lambda item: _bottom_x(item.points),
+        )
+        for position, lane in zip(("L1", "L2"), left):
+            lane.attributes["position"] = position
+        for position, lane in zip(("R1", "R2"), right):
+            lane.attributes["position"] = position
+        for lane in left[2:] + right[2:]:
+            lane.attributes["position"] = "other"
 
 
 def _geometry(mask, label: str, min_area: int, cv2, np):
@@ -259,14 +418,16 @@ def _geometry(mask, label: str, min_area: int, cv2, np):
     results = []
     for component_id in range(1, count):
         area = int(stats[component_id, cv2.CC_STAT_AREA])
-        if area < min_area:
-            continue
         component = components == component_id
         x, y, width, height, _ = (int(value) for value in stats[component_id])
         kind = LABELS[label]["kind"]
         if kind == "box":
+            if height < MIN_BOX_HEIGHT_PX:
+                continue
             points = (float(x), float(y), float(x + width), float(y + height))
         elif kind == "polygon":
+            if area < min_area:
+                continue
             contours = cv2.findContours(
                 component.astype("uint8"), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE,
             )[-2]
@@ -281,16 +442,19 @@ def _geometry(mask, label: str, min_area: int, cv2, np):
         else:
             rows, columns = np.nonzero(component)
             vertices = []
-            for row in np.unique(rows):
+            for row in np.unique(rows)[::-1]:
                 xs = columns[rows == row]
                 vertices.append((float(np.median(xs)), float(row)))
             if len(vertices) < 2:
                 continue
             step = max(1, len(vertices) // 64)
-            vertices = vertices[::step]
-            if vertices[-1] != (float(np.median(columns[rows == rows.max()])), float(rows.max())):
-                vertices.append((float(np.median(columns[rows == rows.max()])), float(rows.max())))
+            all_vertices = vertices
+            vertices = all_vertices[::step]
+            if vertices[-1] != all_vertices[-1]:
+                vertices.append(all_vertices[-1])
             points = tuple(value for xy in vertices for value in xy)
+        if not geometry_meets_guideline(label, width, height, points):
+            continue
         results.append((component, points))
     return results
 
@@ -344,6 +508,7 @@ def detect_keyframes(
                     frame_index, label, LABELS[label]["kind"], component,
                     points, attributes,
                 ))
+        assign_lane_positions(detections, image.width)
         del inputs, output, segmentation
     return detections, {
         "keyframes": keyframes,
@@ -370,7 +535,7 @@ def propagate_sam2(frames, tracks, model_name: str, device: str, np):
     prompts: dict[int, list[dict[str, Any]]] = {}
     for track in tracks.values():
         for state in track.states:
-            if state.get("outside"):
+            if state.get("outside") or "mask" not in state:
                 continue
             prompts.setdefault(state["frame"], []).append({
                 "track_id": track.track_id, "mask": state["mask"],
@@ -409,11 +574,24 @@ def propagate_sam2(frames, tracks, model_name: str, device: str, np):
 
 
 def _attributes_for_frame(track: TrackResult, frame: int, image, mask, defaults, cv2):
-    candidates = [state for state in track.states if state["frame"] <= frame]
+    candidates = [
+        state for state in track.states
+        if state["frame"] <= frame and not state.get("outside")
+    ]
     attributes = dict(candidates[-1]["attributes"] if candidates else defaults[track.label])
     if track.label == "traffic_light":
         attributes["color"] = _classify_light_color(image, mask, cv2)
     return attributes
+
+
+def _smooth_light_tracks(tracks: dict[int, TrackResult]) -> None:
+    for track in tracks.values():
+        if track.label != "traffic_light":
+            continue
+        states = [state for state in track.states if not state.get("outside")]
+        colors = _stabilize_colors([state["attributes"]["color"] for state in states])
+        for state, color in zip(states, colors):
+            state["attributes"]["color"] = color
 
 
 def build_tracks(
@@ -429,45 +607,104 @@ def build_tracks(
     if propagated is None:
         for track in tracks.values():
             track.states.sort(key=lambda state: state["frame"])
+        _smooth_light_tracks(tracks)
         return tracks
     result: dict[int, TrackResult] = {}
-    visible_at: dict[int, bool] = {}
+    active_output_ids: dict[int, int] = {}
+    last_visible: dict[int, int] = {}
+    next_id = max(tracks, default=0) + 1
+
+    def append_outside(track_id: int, frame: int) -> None:
+        track = result[track_id]
+        if any(state["frame"] == frame and state.get("outside") for state in track.states):
+            return
+        previous = track.states[-1]
+        track.states.append({
+            "frame": frame,
+            "points": previous["points"],
+            "attributes": dict(previous["attributes"]),
+            "outside": True,
+        })
+
     for frame_index in range(frame_count):
         frame_masks = propagated.get(frame_index, {})
-        visible_ids: set[int] = set()
-        for track_id, mask in frame_masks.items():
-            original = tracks.get(track_id)
-            if original is None:
-                continue
-            geometry = _geometry(mask, original.label, min_area, cv2, np)
-            if not geometry:
-                continue
-            component, points = max(geometry, key=lambda row: int(row[0].sum()))
-            attrs = _attributes_for_frame(original, frame_index, frames[frame_index], component, defaults, cv2)
-            track = result.setdefault(
-                track_id, TrackResult(track_id, original.label, original.kind),
+        candidates = []
+        for source_id, original in tracks.items():
+            mask = frame_masks.get(source_id)
+            geometry = _geometry(mask, original.label, min_area, cv2, np) if mask is not None else []
+            if geometry:
+                component, points = max(geometry, key=lambda row: int(row[0].sum()))
+                output_id = active_output_ids.get(source_id)
+                if output_id is not None and frame_index - last_visible[source_id] - 1 > OCCLUSION_TOLERANCE_FRAMES:
+                    append_outside(output_id, last_visible[source_id] + OCCLUSION_TOLERANCE_FRAMES + 1)
+                    del active_output_ids[source_id]
+                    output_id = None
+                if output_id is None:
+                    output_id = source_id if source_id not in result else next_id
+                    if output_id == next_id:
+                        next_id += 1
+                    result[output_id] = TrackResult(output_id, original.label, original.kind)
+                    active_output_ids[source_id] = output_id
+                attributes = _attributes_for_frame(
+                    original, frame_index, frames[frame_index], component, defaults, cv2,
+                )
+                candidates.append((source_id, output_id, original, component, points, attributes))
+            else:
+                output_id = active_output_ids.get(source_id)
+                if output_id is None:
+                    continue
+                gap = frame_index - last_visible[source_id]
+                track = result[output_id]
+                if gap <= OCCLUSION_TOLERANCE_FRAMES:
+                    previous = track.states[-1]
+                    track.states.append({
+                        "frame": frame_index,
+                        "points": previous["points"],
+                        "attributes": dict(previous["attributes"]),
+                        "occluded": True,
+                    })
+                else:
+                    append_outside(
+                        output_id, last_visible[source_id] + OCCLUSION_TOLERANCE_FRAMES + 1,
+                    )
+                    del active_output_ids[source_id]
+
+        lane_detections = [
+            Detection(
+                frame_index, original.label, original.kind, component,
+                points, attributes, output_id,
             )
+            for _, output_id, original, component, points, attributes in candidates
+            if original.label == "lane"
+        ]
+        assign_lane_positions(lane_detections, frames[frame_index].width)
+        lane_attributes = {item.track_id: item.attributes for item in lane_detections}
+        for source_id, output_id, original, component, points, attributes in candidates:
+            attributes.update(lane_attributes.get(output_id, {}))
+            track = result[output_id]
+            prior_frame = last_visible.get(source_id)
+            if prior_frame is not None and frame_index - prior_frame > 1:
+                previous_state = next(
+                    state for state in reversed(track.states)
+                    if state["frame"] == prior_frame and not state.get("outside")
+                )
+                for hidden in track.states:
+                    if prior_frame < hidden["frame"] < frame_index and hidden.get("occluded"):
+                        ratio = (hidden["frame"] - prior_frame) / (frame_index - prior_frame)
+                        if len(previous_state["points"]) == len(points):
+                            hidden["points"] = tuple(
+                                first + (last - first) * ratio
+                                for first, last in zip(previous_state["points"], points)
+                            )
+                        hidden["attributes"] = dict(previous_state["attributes"])
             track.states.append({
-                "frame": frame_index, "points": points, "attributes": attrs,
+                "frame": frame_index, "points": points, "attributes": attributes,
             })
-            visible_at[track_id] = True
-            visible_ids.add(track_id)
-        for track_id, track in result.items():
-            if visible_at.get(track_id) and track_id not in visible_ids:
-                previous_state = track.states[-1]
-                track.states.append({
-                    "frame": frame_index,
-                    "points": previous_state["points"],
-                    "attributes": previous_state["attributes"],
-                    "outside": True,
-                })
-                visible_at[track_id] = False
+            last_visible[source_id] = frame_index
+
     for track in result.values():
         track.states.sort(key=lambda state: state["frame"])
-        if track.label == "traffic_light":
-            colors = _stabilize_colors([state["attributes"]["color"] for state in track.states])
-            for state, color in zip(track.states, colors):
-                state["attributes"]["color"] = color
+    _smooth_light_tracks(result)
     return result
 
 
@@ -477,6 +714,7 @@ def write_cvat_xml(
     frame_count: int,
     tracks: dict[int, TrackResult],
     frame_size: tuple[int, int],
+    defaults: dict[str, dict[str, str]] | None = None,
 ) -> None:
     if frame_count < 1 or min(frame_size) < 1:
         raise ValueError("CVAT export needs at least one frame with positive dimensions")
@@ -498,15 +736,16 @@ def write_cvat_xml(
         label_node = ET.SubElement(labels_node, "label")
         ET.SubElement(label_node, "name").text = label
         ET.SubElement(label_node, "color").text = details["color"]
-        ET.SubElement(label_node, "type").text = details["kind"]
+        ET.SubElement(label_node, "type").text = details["label_type"]
         attributes_node = ET.SubElement(label_node, "attributes")
-        for name, (values, default) in details["attributes"].items():
+        for name, spec in details["attributes"].items():
             attribute = ET.SubElement(attributes_node, "attribute")
             ET.SubElement(attribute, "name").text = name
-            ET.SubElement(attribute, "mutable").text = "true"
+            ET.SubElement(attribute, "mutable").text = str(spec["mutable"]).lower()
             ET.SubElement(attribute, "input_type").text = "select"
+            default = (defaults or {}).get(label, {}).get(name, spec["default"])
             ET.SubElement(attribute, "default_value").text = default
-            ET.SubElement(attribute, "values").text = "\n".join(values)
+            ET.SubElement(attribute, "values").text = "\n".join(spec["values"])
     segments = ET.SubElement(task, "segments")
     segment = ET.SubElement(segments, "segment")
     for name, value in {
@@ -524,25 +763,46 @@ def write_cvat_xml(
     for track_id, track in sorted(tracks.items()):
         if not track.states:
             continue
+        if track.label not in LABELS or track.kind != LABELS[track.label]["kind"]:
+            raise ValueError(f"Unsupported label/shape type for track {track_id}: {track.label}/{track.kind}")
         track_node = ET.SubElement(root, "track", {
             "id": str(track_id), "label": track.label, "source": "auto",
         })
         states = sorted(track.states, key=lambda state: state["frame"])
+        mutable_attributes = {
+            name for name, spec in LABELS[track.label]["attributes"].items()
+            if spec["mutable"]
+        }
+        first_attributes = states[0]["attributes"]
+        for name, spec in LABELS[track.label]["attributes"].items():
+            if not spec["mutable"]:
+                value = first_attributes.get(
+                    name, (defaults or {}).get(track.label, {}).get(name, spec["default"]),
+                )
+                ET.SubElement(track_node, "attribute", {"name": name}).text = value
         last_state = states[-1]
         for state in states:
-            _append_shape(track_node, track.kind, state, outside=state.get("outside", False))
+            _append_shape(
+                track_node, track.kind, state,
+                outside=state.get("outside", False),
+                mutable_attributes=mutable_attributes,
+            )
         if not last_state.get("outside") and last_state["frame"] < frame_count - 1:
             _append_shape(
                 track_node, track.kind,
                 {**last_state, "frame": frame_count - 1},
                 outside=True,
+                mutable_attributes=mutable_attributes,
             )
     ET.indent(root, space="  ")
     path.parent.mkdir(parents=True, exist_ok=True)
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
-def _append_shape(track_node, kind: str, state: dict[str, Any], outside: bool) -> None:
+def _append_shape(
+    track_node, kind: str, state: dict[str, Any], outside: bool,
+    mutable_attributes: set[str],
+) -> None:
     frame = str(state["frame"])
     points = state["points"]
     if kind == "box":
@@ -551,7 +811,8 @@ def _append_shape(track_node, kind: str, state: dict[str, Any], outside: bool) -
             "xtl": f"{points[0]:.2f}", "ytl": f"{points[1]:.2f}",
             "xbr": f"{points[2]:.2f}", "ybr": f"{points[3]:.2f}",
             "outside": "1" if outside else "0",
-            "occluded": "0", "keyframe": "1", "z_order": "0",
+            "occluded": "1" if state.get("occluded") else "0",
+            "keyframe": "1", "z_order": "0",
         })
     else:
         coordinates = [
@@ -561,10 +822,12 @@ def _append_shape(track_node, kind: str, state: dict[str, Any], outside: bool) -
         shape = ET.SubElement(track_node, kind, {
             "frame": frame, "points": ";".join(coordinates),
             "outside": "1" if outside else "0",
-            "occluded": "0", "keyframe": "1", "z_order": "0",
+            "occluded": "1" if state.get("occluded") else "0",
+            "keyframe": "1", "z_order": "0",
         })
     for name, value in sorted(state["attributes"].items()):
-        ET.SubElement(shape, "attribute", {"name": name}).text = value
+        if name in mutable_attributes:
+            ET.SubElement(shape, "attribute", {"name": name}).text = value
 
 
 def choose_device(requested: str, torch) -> str:
@@ -603,11 +866,17 @@ def main() -> int:
     try:
         device = choose_device(args.device, torch)
         labels_config = args.labels_config
-        if labels_config is None and Path("configs/labels_v0.json").is_file():
-            labels_config = Path("configs/labels_v0.json")
+        bundled_config = Path(__file__).resolve().parents[1] / "configs" / "labels_v0.json"
+        if labels_config is None and bundled_config.is_file():
+            labels_config = bundled_config
         defaults = load_attribute_defaults(labels_config)
         start = time.monotonic()
         frames, paths = load_frames(args.frames)
+        if len(frames) != 50 or frames[0].width != 1280:
+            raise ValueError(
+                f"Guideline v0 expects 50 frames at 1280 px wide; "
+                f"received {len(frames)} frames at {frames[0].width}px"
+            )
         detections, detection_report, mask_model, mask_processor = detect_keyframes(
             frames, args.keyframe_stride, args.mask2former_model,
             device, args.min_area, defaults, cv2, np,
@@ -631,6 +900,7 @@ def main() -> int:
         )
         write_cvat_xml(
             args.output, paths[0].parent.name, len(frames), tracks, frames[0].size,
+            defaults,
         )
         import transformers
         report = {
@@ -642,7 +912,11 @@ def main() -> int:
             "torch_version": torch.__version__,
             "transformers_version": transformers.__version__,
             "keyframe_stride": args.keyframe_stride,
-            "min_component_area_px": args.min_area,
+            "minimum_drivable_component_area_px": args.min_area,
+            "minimum_box_height_px": MIN_BOX_HEIGHT_PX,
+            "minimum_lane_length_px": MIN_LANE_LENGTH_PX,
+            "occlusion_tolerance_frames": OCCLUSION_TOLERANCE_FRAMES,
+            "sampling_fps": 5,
             "track_iou_threshold": args.track_iou,
             "mask2former_score_threshold": "argmax (not applicable to semantic output)",
             "sam2_used": use_sam2,
@@ -654,6 +928,13 @@ def main() -> int:
             "total_seconds": round(time.monotonic() - start, 2),
             "output": str(args.output),
             "attribute_defaults": defaults,
+            "automated_review_limits": [
+                "drivable direct/alternative roles require visual confirmation",
+                "traffic_light type/facing and traffic_sign group/facing require visual confirmation",
+                "lane style/color/kind require visual confirmation; dashed markings may split into components",
+                "mask absence cannot distinguish occlusion from leaving the image",
+                "scene cuts and clipped/occluded regions require manual review",
+            ],
         }
         if args.run_report:
             args.run_report.parent.mkdir(parents=True, exist_ok=True)
