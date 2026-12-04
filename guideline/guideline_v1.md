@@ -6,15 +6,15 @@
 |---|---|
 | Phiên bản | v1 (nháp), 2026-12-04. Kế thừa v0; Danh sách lớp theo Road v2.0; quy tắc vẽ theo Road v1.0 (Day 11) |
 | Người giữ | Khánh. Từ sau khi chốt v0, mọi thay đổi đi qua form CR-…, coach duyệt, ghi `changelog.md` → v1 |
-| Dữ liệu | 7 clip chính + 2 dự phòng, dashcam Hà Nội / TP.HCM, CC BY (An thu thập, `slides/CREDITS.md`) · 10 s · 5 fps · 1280 × [điền sau] px · CVAT track mode, frame step 1 |
+| Dữ liệu | 7 clip chính + 2 dự phòng, dashcam Hà Nội / TP.HCM, CC BY (An thu thập, `slides/CREDITS.md`) · 10 s · 5 fps · 1280 × 720 px · 50 frame/clip · CVAT track mode, frame step 1 |
 | Phạm vi | Chỉ 4 lớp dưới đây. Không gán xe, người, road_curb, crosswalk, stop_line, road_arrow, road_text |
 
 ## 1. Lớp, đơn vị track, thuộc tính
 
 | Lớp | Vẽ gì · một track là gì | Thuộc tính (★ = đổi được theo frame) | Lý do chọn |
 |---|---|---|---|
-| `lane` | Polyline trên tâm vệt sơn, gần → xa. **Chỉ vẽ khi vệt sơn dài ≥ 20 px và thấy ở ≥ 3 frame liên tiếp; vạch mờ còn thấy vệt thì vẫn vẽ.** `[CR-G03-02]` Một track = một vạch sơn; vạch đứt là một polyline; vạch đôi là một polyline giữa hai nét (`kind=double`) | position★ L1/R1/L2/R2/other · style★ solid/dashed · color white/yellow/other · kind single/double | clip01, 02 (CREDITS); [điền sau] frame |
-| `drivable` | Polygon "đi được nếu đường trống", phủ cả phần bị xe che. Track theo **vai trò so với xe**: 1 track `direct` và tối đa 1 track `alternative` mỗi bên. **`direct` = toàn bộ phần đường cùng chiều giữa mép phải đường và dải phân cách / vạch tim; chỉ tách `alternative` khi có vạch làn liền nhìn thấy. Giao lộ không vạch: `direct` phủ vùng xe sẽ đi qua để tới làn ra, không gán `alternative`. Camera cố định: 1 `direct` = mặt đường đi được trong khung, tối đa 1 `alternative` mỗi bên cho nhánh rẽ.** `[CR-G03-01]` | area_type direct/alternative | [điền sau] frame |
+| `lane` | Polyline trên tâm vệt sơn, gần → xa. **Chỉ vẽ khi vệt sơn dài ≥ 20 px và thấy ở ≥ 3 frame liên tiếp; vạch mờ còn thấy vệt thì vẫn vẽ.** `[CR-G03-02]` Một track = một vạch sơn; vạch đứt là một polyline; vạch đôi là một polyline giữa hai nét (`kind=double`) | position★ L1/R1/L2/R2/other · style★ solid/dashed · color white/yellow/other · kind single/double | clip01, 02 (CREDITS); lớp đồng thuận thấp nhất ở IAA v0 (F1 0,30) |
+| `drivable` | Polygon "đi được nếu đường trống", phủ cả phần bị xe che. Track theo **vai trò so với xe**: 1 track `direct` và tối đa 1 track `alternative` mỗi bên. **`direct` = toàn bộ phần đường cùng chiều giữa mép phải đường và dải phân cách / vạch tim; chỉ tách `alternative` khi có vạch làn liền nhìn thấy. Giao lộ không vạch: `direct` phủ vùng xe sẽ đi qua để tới làn ra, không gán `alternative`. Camera cố định: 1 `direct` = mặt đường đi được trong khung, tối đa 1 `alternative` mỗi bên cho nhánh rẽ.** `[CR-G03-01]` | area_type direct/alternative | Có ở cả 7 clip; IAA v0 F1 0,40 |
 | `traffic_light` | Box sát vỏ cụm đèn cao ≥ 8 px, không gồm cần treo và bộ đếm ngược. Một track = một cụm | color★ red/yellow/green/off/unknown · type vehicle/pedestrian/beacon · facing front/side/back | clip03, 05, 07, C08, C09; có thuộc tính đổi theo thời gian |
 | `traffic_sign` | Box sát mép tấm biển cao ≥ 8 px, không gồm cột. Một tấm = một track; biển phụ có box riêng | group prohibitory/mandatory/warning/information/supplementary/other · facing front/side/back | clip04, 05, 06, 07, C08 (biển cấm, cảnh báo) |
 

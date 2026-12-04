@@ -493,6 +493,7 @@ def detect_keyframes(
     for frame_index in keyframes:
         image = frames[frame_index]
         inputs = processor(images=image, return_tensors="pt").to(device)
+        inputs["pixel_values"] = inputs["pixel_values"].to(dtype)
         with torch.inference_mode():
             output = model(**inputs)
         segmentation = processor.post_process_semantic_segmentation(
@@ -517,7 +518,7 @@ def detect_keyframes(
     }, model, processor
 
 
-def propagate_sam2(frames, tracks, model_name: str, device: str, np):
+def propagate_sam2(frames, tracks, model_name: str, device: str, np, batch_size: int | None = None):
     try:
         import torch
         from transformers import Sam2VideoModel, Sam2VideoProcessor
@@ -527,11 +528,27 @@ def propagate_sam2(frames, tracks, model_name: str, device: str, np):
             "Sam2VideoModel and Sam2VideoProcessor."
         ) from exc
 
+    if batch_size and len(tracks) > batch_size:
+        # Many objects in one SAM session can exhaust VRAM; run objects in groups
+        # and free GPU memory between groups. Each object is propagated independently.
+        items = list(tracks.items())
+        merged: dict[int, dict[int, Any]] = {}
+        total_seconds = 0.0
+        for start_index in range(0, len(items), batch_size):
+            part = dict(items[start_index:start_index + batch_size])
+            if not any("mask" in state and not state.get("outside") for track in part.values() for state in track.states):
+                continue
+            part_masks, part_seconds = propagate_sam2(frames, part, model_name, device, np, None)
+            total_seconds += part_seconds
+            for frame_idx, frame_masks in part_masks.items():
+                merged.setdefault(frame_idx, {}).update(frame_masks)
+        return merged, round(total_seconds, 2)
+
     started = time.monotonic()
     dtype = torch.float16 if device.startswith("cuda") else torch.float32
     processor = Sam2VideoProcessor.from_pretrained(model_name)
     model = Sam2VideoModel.from_pretrained(model_name, torch_dtype=dtype).to(device).eval()
-    session = processor.init_video_session(video=frames, inference_device=device)
+    session = processor.init_video_session(video=frames, inference_device=device, dtype=dtype)
     prompts: dict[int, list[dict[str, Any]]] = {}
     for track in tracks.values():
         for state in track.states:
@@ -685,10 +702,12 @@ def build_tracks(
             prior_frame = last_visible.get(source_id)
             if prior_frame is not None and frame_index - prior_frame > 1:
                 previous_state = next(
-                    state for state in reversed(track.states)
-                    if state["frame"] == prior_frame and not state.get("outside")
+                    (state for state in reversed(track.states)
+                     if state["frame"] == prior_frame and not state.get("outside")),
+                    None,
                 )
-                for hidden in track.states:
+                # Track reopened with a new ID after > N hidden frames: nothing to interpolate.
+                for hidden in (track.states if previous_state is not None else []):
                     if prior_frame < hidden["frame"] < frame_index and hidden.get("occluded"):
                         ratio = (hidden["frame"] - prior_frame) / (frame_index - prior_frame)
                         if len(previous_state["points"]) == len(points):
@@ -850,6 +869,8 @@ def main() -> int:
     parser.add_argument("--keyframe-stride", type=int, default=5)
     parser.add_argument("--min-area", type=int, default=24)
     parser.add_argument("--track-iou", type=float, default=0.1)
+    parser.add_argument("--sam2-batch", type=int, default=None,
+                        help="Propagate at most N objects per SAM 2.1 session to limit VRAM (default: all at once)")
     parser.add_argument("--device", default="auto", help="auto, cpu, or cuda")
     args = parser.parse_args()
     if args.keyframe_stride < 1 or args.min_area < 1 or not 0 <= args.track_iou <= 1:
@@ -893,6 +914,7 @@ def main() -> int:
         if use_sam2:
             propagated, sam_seconds = propagate_sam2(
                 frames, tracks, args.sam2_model, device, np,
+                batch_size=args.sam2_batch,
             )
         tracks = build_tracks(
             tracks, len(frames), frames, defaults, cv2, np,
@@ -920,6 +942,7 @@ def main() -> int:
             "track_iou_threshold": args.track_iou,
             "mask2former_score_threshold": "argmax (not applicable to semantic output)",
             "sam2_used": use_sam2,
+            "sam2_batch_size": args.sam2_batch if use_sam2 else None,
             "keyframes": detection_report["keyframes"],
             "mapillary_class_ids": detection_report["class_ids"],
             "tracks_exported": len(tracks),
