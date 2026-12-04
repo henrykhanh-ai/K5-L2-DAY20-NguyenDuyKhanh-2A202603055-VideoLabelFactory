@@ -1,6 +1,6 @@
 # K5-L2 Day 20 · Xưởng nhãn video Road/SVM (lab nhóm)
 
-Nhóm: Khánh (repo) · An (cắt video) · Loan (thu thập video) · Quân (script) · …
+Nhóm: Khánh (repo, guideline) · An (thu thập + cắt clip) · Loan · Quân (script)
 Theo dõi tiến độ: Google Sheet nội bộ của nhóm.
 
 ## Gói nộp
@@ -14,7 +14,7 @@ Theo dõi tiến độ: Google Sheet nội bộ của nhóm.
 | `qc2_sheet.csv`, `decision.md` | QA ≥ 60 nhãn; memo Release / Hold / Rework |
 | `present.pdf` | 5 slide |
 | `scripts/` | Script nhóm tự viết (Quân) |
-| `slides/CREDITS.md` | Nguồn video |
+| `slides/CREDITS.md` | Nguồn 9 clip (CC BY) và giấy phép |
 
 Video thô và ảnh cắt từ video không commit vào repo (xem `.gitignore`).
 
