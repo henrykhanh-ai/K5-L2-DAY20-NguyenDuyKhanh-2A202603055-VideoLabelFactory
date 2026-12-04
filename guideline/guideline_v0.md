@@ -4,24 +4,25 @@
 |---|---|
 | Phiên bản | v0, 2026-12-04. Danh sách lớp theo Road v2.0; quy tắc vẽ theo Road v1.0 (Day 11) |
 | Người giữ | Khánh. Từ sau khi chốt v0, mọi thay đổi đi qua form CR-…, coach duyệt, ghi `changelog.md` → v1 |
-| Dữ liệu | Clip dashcam nhóm tự thu thập (`slides/CREDITS.md`) · 5 fps (An cắt) · ___×___ px · CVAT track mode, frame step 1 |
+| Dữ liệu | Clip dashcam nhóm tự thu thập (`slides/CREDITS.md`) · 5 fps (An cắt) · độ phân giải [điền sau] · CVAT track mode, frame step 1 |
 | Phạm vi | Chỉ 4 lớp dưới đây. Không gán xe, người và các lớp Road khác |
 
 ## 1. Lớp, đơn vị track, thuộc tính
 
 | Lớp | Vẽ gì · một track là gì | Thuộc tính (★ = đổi được theo frame) | Lý do chọn |
 |---|---|---|---|
-| `lane` | Polyline trên tâm vệt sơn, gần → xa. Một track = một vạch sơn; vạch đứt là một polyline; vạch đôi là một polyline giữa hai nét (`kind=double`) | position★ L1/R1/L2/R2/other · style★ solid/dashed · color white/yellow/other · kind single/double | Có trong ___/___ frame |
-| `road_curb` | Polyline theo chân bó vỉa nhìn thấy. Một track = một đoạn bó vỉa liên tục. Vạch sơn mép đường là `lane` | không | Có trong ___/___ frame; nhiều đoạn đường không vạch |
-| `drivable` | Polygon "đi được nếu đường trống". **Mỗi cảnh có đúng 1 track `direct`** và tối đa 1 track `alternative` cho mỗi làn cùng chiều bên cạnh | area_type direct/alternative | Có trong ___/___ frame |
-| `traffic_light` | Box sát vỏ cụm đèn cao ≥ 8 px, không gồm cần treo và bộ đếm ngược. Một track = một cụm | color★ red/yellow/green/off/unknown · type vehicle/pedestrian/beacon · facing front/side/back | ___ cụm trong ___ clip; lớp có thuộc tính đổi theo thời gian |
+| `lane` | Polyline trên tâm vệt sơn, gần → xa. Một track = một vạch sơn; vạch đứt là một polyline; vạch đôi là một polyline giữa hai nét (`kind=double`) | position★ L1/R1/L2/R2/other · style★ solid/dashed · color white/yellow/other · kind single/double | Có trong [điền sau] frame |
+| `road_curb` | Polyline theo chân bó vỉa nhìn thấy. Một track = một đoạn bó vỉa liên tục. Vạch sơn mép đường là `lane` | không | Có trong [điền sau] frame; nhiều đoạn đường không vạch |
+| `drivable` | Polygon "đi được nếu đường trống". **Mỗi cảnh có đúng 1 track `direct`** và tối đa 1 track `alternative` cho mỗi làn cùng chiều bên cạnh | area_type direct/alternative | Có trong [điền sau] frame |
+| `traffic_light` | Box sát vỏ cụm đèn cao ≥ 8 px, không gồm cần treo và bộ đếm ngược. Một track = một cụm | color★ red/yellow/green/off/unknown · type vehicle/pedestrian/beacon · facing front/side/back | [điền sau] cụm đèn; lớp có thuộc tính đổi theo thời gian |
 
 Định nghĩa:
+
 - **position:** L1/R1 là hai vạch sát hai bên làn xe đang đi, L2/R2 là vạch kế tiếp ra ngoài. Khi chuyển làn, đổi position ở **frame đầu tiên vạch nằm hẳn sang nửa kia của tâm đáy ảnh**.
 - **direct** = làn đang đi, nối liền phía trước xe; **alternative** = làn cùng chiều kề bên. Không gồm vỉa hè, lề, dải đỗ sát lề, làn ngược chiều, thân xe mình. Không khoét lỗ quanh xe khác hay quanh chữ/logo chèn trên video.
 - **color:** màu của đèn tròn chính đang sáng; chỉ có mũi tên sáng thì lấy màu mũi tên. `off` = thấy rõ mặt đèn và không đèn nào sáng; `unknown` = không thấy mặt đèn (nhìn ngang/sau, bị che, chói). **facing** lấy ở frame đầu tiên thấy rõ cụm đèn, giữ nguyên cả track.
 
-Lớp không chọn: crosswalk ___ frame, traffic_sign ___, stop_line ___, road_arrow ___, road_text ___.
+Lớp không chọn (crosswalk, traffic_sign, stop_line, road_arrow, road_text): số frame xuất hiện [điền sau].
 
 ## 2. Năm quy tắc video (N = 10 frame, tức 2 s ở 5 fps)
 
