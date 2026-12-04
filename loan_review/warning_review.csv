@@ -13,7 +13,7 @@ clip06_N6,drivable 131 khoét xe,Đã sửa,"Đã lấp idx2-9,14-19,27-31,34,35
 clip06_N6,QCV-23 centroid nhảy (131),Hợp lệ theo guideline,Diện tích và polygon đổi vì xe đi qua và vì lấp khoét; đảo cỏ giữ nguyên,nhiều
 clip06_N6,QCV-24 sign không outside,Hợp lệ theo guideline,"124,137 thấy tới idx49; 126 ở mép trái từ idx10",4
 clip02_C07,QCV-22 (origin/main) image-center ordering lane 80/212 idx38-47 (20),Cần Loan/Khánh quyết định,Script dùng thứ tự theo tâm hình; guideline dùng vai trò so với làn ego. Không sửa nhãn cho khớp script,20
-clip05_N4,QCV-22 (origin/main) image-center ordering lane 40/41 (28),Cần Loan/Khánh quyết định,"Heuristic tâm hình; nhãn 40=R1, 41=R2 giữ theo vai trò và hình ảnh",28
+clip05_N4,QCV-22 (origin/main) image-center ordering lane 40/41 (24),Cần Loan/Khánh quyết định,"Heuristic tâm hình; nhãn 40=R1, 41=R2 giữ theo vai trò và hình ảnh",24
 clip05_N4,"QCV-21 [major] (origin/main) track 211,213 ""no visible shapes""",Cần Loan/Khánh quyết định,Cả đời track occluded=1 (che một phần theo guideline mục 2); script coi occluded = không thấy. Không bỏ occluded để qua QC,2
 clip05_N4,QCV-22 (origin/main) attributes change 204/23 (4),Hợp lệ theo guideline,Đổi color green↔off theo hình ảnh (event timing đã xem ở crop 06),4
 clip06_N6,QCV-23 (origin/main) centroid jump drivable 131,Hợp lệ theo guideline,Diện tích polygon đổi theo xe đi qua; xem overlay,62
