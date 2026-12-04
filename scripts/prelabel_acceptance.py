@@ -62,6 +62,10 @@ def main() -> int:
     parser.add_argument("corrected", type=Path)
     parser.add_argument("--frames", type=int, help="Override clip length in frames")
     parser.add_argument("--match-iou", type=float, default=0.5)
+    parser.add_argument(
+        "--no-id-match", action="store_true",
+        help="Pair tracks by label and similarity only (use when CVAT renumbered track IDs)",
+    )
     parser.add_argument("--output", type=Path, help="Write per-track CSV")
     args = parser.parse_args()
     try:
@@ -73,7 +77,7 @@ def main() -> int:
     candidates = []
     for old in before.tracks:
         for new in after.tracks:
-            same_id = old.track_id == new.track_id
+            same_id = (not args.no_id_match) and old.track_id == new.track_id
             if old.label != new.label and not same_id:
                 continue
             similarity = track_similarity(old, new, frames)
