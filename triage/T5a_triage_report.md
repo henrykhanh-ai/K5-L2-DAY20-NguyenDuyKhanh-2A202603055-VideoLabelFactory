@@ -13,20 +13,22 @@ Người lập: Loan. Hạn gửi tối thiểu 3 form: 22:30.
 ## Tóm tắt (10 ca, từ 3 nhóm đồng thuận thấp nhất)
 | Ca | Nhóm IAA | Lớp | Frame | Loại | Form |
 |---|---|---|---|---|---|
-| T5a-01 | drivable | drivable | 0-49 (đo f0,12,25,40,49) | **B** | F1 |
-| T5a-02 | lane | lane | 16-42 (An chỉ 26-33) | **B** | F2 |
-| T5a-03 | lane | lane | 18-49 | **B** | F2 |
-| T5a-04 | lane | lane | 18-49 | **C** | F2 |
-| T5a-05 | thuộc tính biển/đèn | traffic_light | 14-20 (light 3) và 14-19 (light 9) | **B** | F3 |
+| T5a-01 | drivable | drivable | 0-49 (đo f0,12,25,40,49) | **B** | F1 → CR-G03-01 |
+| T5a-02 | lane | lane | 16-42 (An chỉ 26-33) | **B** | F2 (không có CR tương ứng) |
+| T5a-03 | lane | lane | 18-49 | **B** | F2 → CR-G03-02 |
+| T5a-04 | lane | lane | 18-49 | **C** | F2 → CR-G03-02 |
+| T5a-05 | thuộc tính biển/đèn | traffic_light | 14-20 (light 3) và 14-19 (light 9) | **B** | F3 → CR-G03-03 |
 | T5a-06 | thuộc tính biển/đèn | traffic_light | 0-13 và 21-26 (light 3) | **A** | — |
 | T5a-07 | thuộc tính biển/đèn | traffic_sign | 0-45 | **A** | — |
-| T5a-08 | thuộc tính biển/đèn | traffic_sign | 0-35 | **B** | F4 |
-| T5a-09 | thuộc tính biển/đèn | traffic_sign | 0-9 (Khánh 0-12) | **B** | F4 |
-| T5a-10 | thuộc tính biển/đèn | traffic_light | 31-35 (Loan 14: 32-35, 15: 33-35) | **B** | F5 |
+| T5a-08 | thuộc tính biển/đèn | traffic_sign | 0-35 | **B** | F4 → CR-G03-03 |
+| T5a-09 | thuộc tính biển/đèn | traffic_sign | 0-9 (Khánh 0-12) | **B** | F4 → CR-G03-03 |
+| T5a-10 | thuộc tính biển/đèn | traffic_light | 31-35 (Loan 14: 32-35, 15: 33-35) | **B** | F5 → CR-G03-05 |
 
 Phân bố: A = 2 (T5a-06, 07), B = 6 (01, 02, 03, 05, 08, 09), C = 2 (04, 10), D = 0. Không có ca D: không thấy chữ in/chói/kính bẩn/frame trùng gây bất đồng trong các ca trên (chưa quét toàn bộ để tìm D).
 
 **Thống kê: A 2 · B 7 · C 1 · D 0 · tổng 10.** T5a-10 đổi C→B theo xác nhận của Khánh (track 14, 15 giữ nguyên; QCV-21 là cảnh báo sai; quy tắc thêm vào guideline v1 [CR-G03-05], chưa đối chiếu văn bản). Mã CR-G03-03/05 là do Khánh báo.
+
+**form_id theo mã CR chính thức (changelog/Sheet lớp):** T5a-01→CR-G03-01; T5a-03, T5a-04→CR-G03-02; T5a-05, T5a-08, T5a-09→CR-G03-03; T5a-10→CR-G03-05. T5a-02 (màu vạch lane), T5a-06, T5a-07 (loại A) không có CR tương ứng nên để trống. T5a-05 chỉ liên quan một phần (CR-G03-03 nói ngưỡng bóng sáng ≥3 px, không nói đèn tối khi còn đếm ngược).
 
 ## T5a-01 — drivable — loại B
 - **Clip / frame (CVAT index):** clip05_N4, 0-49 (đo f0,12,25,40,49)
