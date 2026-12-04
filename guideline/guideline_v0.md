@@ -2,42 +2,40 @@
 
 | Mục | Nội dung |
 |---|---|
-| Phiên bản | v0 (2026-12-04), dựa trên Road v2.0, quy tắc vẽ lấy từ Road v1.0 (Day 11) |
-| Người giữ guideline | Khánh. Mọi thay đổi đi qua form đề xuất CR-…, ghi vào `changelog.md` |
-| Dữ liệu | Clip dashcam Việt Nam do nhóm tự thu thập (xem `slides/CREDITS.md`), CVAT chế độ track |
-| Không gán | crosswalk, traffic_sign, stop_line, road_arrow, road_text; xe, người |
+| Phiên bản | v0, 2026-12-04. Danh sách lớp theo Road v2.0; quy tắc vẽ theo Road v1.0 (Day 11) |
+| Người giữ | Khánh. Từ sau khi chốt v0, mọi thay đổi đi qua form CR-…, coach duyệt, ghi `changelog.md` → v1 |
+| Dữ liệu | Clip dashcam nhóm tự thu thập (`slides/CREDITS.md`) · ___ fps · ___×___ px · CVAT track mode, frame step 1 |
+| Phạm vi | Chỉ 4 lớp dưới đây. Không gán xe, người và các lớp Road khác |
 
-## 1. Bốn lớp cốt lõi và lý do
+## 1. Lớp, đơn vị track, thuộc tính
 
-| Lớp | Hình | Thuộc tính | Lý do chọn |
+| Lớp | Vẽ gì · một track là gì | Thuộc tính (★ = đổi được theo frame) | Lý do chọn |
 |---|---|---|---|
-| `lane` | polyline, tâm vệt sơn, gần → xa | position L1/R1/L2/R2/other · style solid/dashed · color white/yellow/other · kind single/double | Có trong __/__ frame; cần cho giữ làn |
-| `road_curb` | polyline, mép đường không có vạch sơn | không | Có trong __/__ frame; đường Việt Nam nhiều đoạn không vạch, mép đường là ranh giới duy nhất |
-| `drivable` | polygon, "đi được nếu đường trống" | area_type direct/alternative | Có trong __/__ frame; luôn có, kể cả hẻm không vạch |
-| `traffic_light` | box sát vỏ cụm đèn | **color** red/yellow/green/off/unknown (đổi theo thời gian) · type vehicle/pedestrian/beacon · facing front/side/back | Có __ cụm đèn ở __ clip; là lớp duy nhất có thuộc tính đổi trong video |
+| `lane` | Polyline trên tâm vệt sơn, gần → xa. Một track = một vạch sơn; vạch đứt là một polyline; vạch đôi là một polyline giữa hai nét (`kind=double`) | position★ L1/R1/L2/R2/other · style★ solid/dashed · color white/yellow/other · kind single/double | Có trong ___/___ frame |
+| `road_curb` | Polyline theo chân bó vỉa nhìn thấy. Một track = một đoạn bó vỉa liên tục. Vạch sơn mép đường là `lane` | không | Có trong ___/___ frame; nhiều đoạn đường không vạch |
+| `drivable` | Polygon "đi được nếu đường trống". **Mỗi cảnh có đúng 1 track `direct`** và tối đa 1 track `alternative` cho mỗi làn cùng chiều bên cạnh | area_type direct/alternative | Có trong ___/___ frame |
+| `traffic_light` | Box sát vỏ cụm đèn cao ≥ 8 px, không gồm cần treo và bộ đếm ngược. Một track = một cụm | color★ red/yellow/green/off/unknown · type vehicle/pedestrian/beacon · facing front/side/back | ___ cụm trong ___ clip; lớp có thuộc tính đổi theo thời gian |
 
-Lớp không chọn: (điền số frame) crosswalk, traffic_sign, stop_line, road_arrow, road_text xuất hiện ít hơn hoặc ngoài phạm vi buổi.
+Định nghĩa:
+- **position:** L1/R1 là hai vạch sát hai bên làn xe đang đi, L2/R2 là vạch kế tiếp ra ngoài. Khi chuyển làn, đổi position ở **frame đầu tiên vạch nằm hẳn sang nửa kia của tâm đáy ảnh**.
+- **direct** = làn đang đi, nối liền phía trước xe; **alternative** = làn cùng chiều kề bên. Không gồm vỉa hè, lề, dải đỗ sát lề, làn ngược chiều, thân xe mình. Không khoét lỗ quanh xe khác hay quanh chữ/logo chèn trên video.
+- **color:** màu của đèn tròn chính đang sáng; chỉ có mũi tên sáng thì lấy màu mũi tên. `off` = thấy rõ mặt đèn và không đèn nào sáng; `unknown` = không thấy mặt đèn (nhìn ngang/sau, bị che, chói). **facing** lấy ở frame đầu tiên thấy rõ cụm đèn, giữ nguyên cả track.
 
-## 2. Năm quy tắc cho video
+Lớp không chọn: crosswalk ___ frame, traffic_sign ___, stop_line ___, road_arrow ___, road_text ___.
 
-1. **ID ổn định.** Một vật thật = một track từ lúc xuất hiện đến lúc mất hẳn. `lane` giữ ID theo *vạch sơn*, không theo vị trí: khi xe chuyển làn, vạch R1 cũ trở thành L1 nhưng vẫn cùng ID; `position` của vạch đó đổi tại frame xe đè qua vạch.
-2. **Bị che.** Bị che ≤ **N = 10 frame** (2 s ở 5 fps) *[Khánh chốt N]*: giữ nguyên track, bật `occluded` trên các frame bị che, không tạo track mới. Che > N frame: kết thúc track (outside) và bắt đầu track mới khi thấy lại.
-3. **Kết thúc track.** Đặt `outside` ở frame đầu tiên vật ra khỏi khung hình hoặc nhỏ hơn ngưỡng (đèn < 8 px chiều cao; vạch/mép còn thấy < 20 px chiều dài). Cắt cảnh trong clip (video tổng hợp): **mọi track kết thúc tại frame cắt**.
-4. **Bắt đầu track mới.** Khi vật mới đi vào khung và đạt ngưỡng ở quy tắc 3; sau một lần che > N frame; sau cắt cảnh. Không mở track mới chỉ vì hình đổi dạng (vạch liền chuyển sang đứt: giữ track, ghi vào edge-case log).
-5. **Thuộc tính đổi theo thời gian.** Chỉ `traffic_light.color` và `lane.position` được đổi giữa chừng. Đổi **đúng một lần tại frame đổi thật** (đèn bật màu mới), không gán lại từng frame (tránh flicker, QCV-22). Đèn chập chờn do camera: giữ màu cũ, ghi edge-case log.
+## 2. Năm quy tắc video (N = 10 frame, tức 2 s ở 5 fps)
 
-Cách làm trong CVAT: sửa keyframe (cách 5 frame hoặc ở chỗ vật đổi hướng), để CVAT nội suy; không vẽ lại từ đầu trên pre-label.
+1. **ID ổn định.** Một vật thật = một ID trong một cảnh. `lane` giữ ID theo vạch sơn, không theo position. `drivable` không tách/gộp track khi xe che mặt đường.
+2. **Bị che.** Che một phần, hoặc che hoàn toàn **≤ N frame liên tiếp**: giữ ID, bật `occluded` trên đúng các frame bị che, tắt ở frame thấy lại. Che hoàn toàn **> N frame**: đặt `outside` ở frame đầu tiên mất hẳn, thấy lại thì mở ID mới. Ví dụ: thấy cuối f10, khuất f11–f20, thấy lại f21 → 10 frame, giữ ID; khuất f11–f21 → 11 frame, ID mới.
+3. **Kết thúc track.** `outside` ở frame đầu tiên vật ra khỏi ảnh hoặc nhỏ dưới ngưỡng vì ở xa (đèn < 8 px cao; lane/curb < 20 px dài). Cắt cảnh: kết thúc **mọi** track ở frame đầu của cảnh mới, không nội suy qua chỗ cắt.
+4. **Bắt đầu track.** Ở frame đầu tiên vật đạt ngưỡng; sau cắt cảnh; sau lần che > N. Không mở ID mới khi vật chỉ di chuyển, đổi hình hoặc đổi style.
+5. **Thuộc tính ★ theo thời gian.** Đổi giá trị **tại đúng frame trạng thái thật đổi**, mỗi lần đổi thật là một lần sửa; không gán lại từng frame (flicker, QCV-22). Đèn nhấp nháy do camera mà frame trước và sau cùng màu: giữ màu đó. Thuộc tính không có ★ cố định cả track.
 
-## 3. Quy tắc vẽ (giữ từ Road v1.0)
+## 3. Cách làm trong CVAT
 
-- `lane`: tâm vệt sơn, lệch ≤ 5 px; vạch đứt là một polyline; dừng ở điểm xa nhất còn thấy vạch. Vạch mép ngoài 3.1 (trắng) là `lane`, không phải `road_curb`.
-- `drivable`: không khoét lỗ quanh xe khác; không gồm vỉa hè, lề, dải đỗ sát lề, thân xe mình, logo/chữ chèn trên video.
-- `traffic_light`: gán cụm cao ≥ 8 px; hộp sát vỏ, không gồm cần treo; đèn đếm ngược đi kèm không gán riêng.
+Sửa pre-label, không vẽ lại: đặt keyframe khoảng 5 frame một lần và thêm keyframe ở chỗ vật đổi hướng, bị che, vào/ra ảnh hoặc đổi thuộc tính. Xem lại **mọi frame**, kể cả frame nội suy; giữ thứ tự đỉnh polyline gần → xa để hình không giật. Lệch tâm vạch ≤ 5 px.
 
-## 4. Ca chưa rõ (đưa vào edge-case log khi gặp)
+## 4. Ca chưa rõ → ghi `edge_cases.csv`, xử lý theo quy tắc gần nhất, chờ triage
 
-- Vạch mờ gần như mất: còn là `lane` không?
-- Đường không có vỉa hè, mép là đất/cỏ: có gán `road_curb`?
-- Vùng xe máy đi trên vỉa hè / lấn làn ngược chiều: có thuộc `drivable`?
-- Đèn quay ngang (facing side) không thấy màu: `unknown` hay bỏ?
-- Khung hình có watermark/khung chữ của kênh che mặt đường.
+Vạch mờ gần mất · vạch một liền một đứt (QCVN 1.4) · mép đất/cỏ không bó vỉa · xe máy đi trên vỉa hè/lấn làn ngược chiều · đèn nhiều màu cùng sáng · chữ/logo che phần lớn mặt đường · không xác định được frame đổi position.
+Mỗi dòng ghi: clip, frame, lớp/track ID, mô tả, quy tắc hiện hành, cách đã gán, đề xuất. Round 1 không bàn cách gán overlap clip với nhau.

@@ -1,7 +1,7 @@
 [
   {"name": "lane", "color": "#ffd400", "type": "polyline", "attributes": [
     {"name": "position", "mutable": true, "input_type": "select", "default_value": "L1", "values": ["L1", "R1", "L2", "R2", "other"]},
-    {"name": "style", "mutable": false, "input_type": "select", "default_value": "solid", "values": ["solid", "dashed"]},
+    {"name": "style", "mutable": true, "input_type": "select", "default_value": "solid", "values": ["solid", "dashed"]},
     {"name": "color", "mutable": false, "input_type": "select", "default_value": "white", "values": ["white", "yellow", "other"]},
     {"name": "kind", "mutable": false, "input_type": "select", "default_value": "single", "values": ["single", "double"]}]},
   {"name": "road_curb", "color": "#ff7f0e", "type": "polyline", "attributes": []},
