@@ -1,0 +1,10 @@
+﻿clip,pass,frame da xem (CVAT index 0-49),phat hien / han che
+clip02_C07,"PASS 1 (ảnh gốc, không overlay)","0-49 (đủ 50; contact sheet 0.31x, crop 3x idx22-25 để loại biển giả KB Securities)","không phát hiện đèn/biển/vạch bị bỏ sót ngoài 209,210,212; biển xa <8 px không thấy"
+clip02_C07,PASS 2 (overlay),0-49 (đủ 50),"đủ 4 lớp; không có alternative. v4: position 80=L1/212=R1 theo vai trò, xem lại idx36–49"
+clip05_N4,PASS 1 (ảnh gốc),"0-49 (đủ 50; contact sheet 0.31x + crop phóng 2-4x cho 32-35, 40-49)",phát hiện lane 40 bị đứt giả idx41-44 (đã nối); lane 40/41 trước đó dùng polyline đứng yên nhiều frame
+clip05_N4,PASS 2 (overlay),0-49 (đủ 50),đủ 4 lớp; không gán alternative: giao lộ không rõ làn thứ hai hợp lệ → EC
+clip06_N6,PASS 1 (ảnh gốc),"0-49 (đủ 50; contact sheet 0.31x + CLAHE lane idx9,15,21,27,33 + crop 4x đèn đã xóa)","không có lane/đèn hợp lệ; chỉ biển 124,126,137"
+clip06_N6,PASS 2 (overlay),0-49 (đủ 50),"drivable 131 đã lấp idx16,17,19 (v4); xem lại overlay idx15–20 sau khi lấp: đảo cỏ giữ nguyên, không vượt mép đường"
+clip02_C07,Kiểm lại sau sửa v4,"idx36,38,40,42,44,46,47,48,49 (overlay lane)",position theo vai trò; không có vạch nào đổi position
+clip06_N6,Kiểm lại sau sửa v4,idx15–20 (overlay drivable),"đã lấp khoét scooter idx16,17,19"
+clip05_N4,"Kiểm lại ca 3,5,2 (v4)","idx1,9,18,22,27,35,42,45,49 (overlay lane+drivable); crop đèn 204/23 idx11–22; crop 211/213 idx32–35",giữ nguyên v3; không sửa thêm

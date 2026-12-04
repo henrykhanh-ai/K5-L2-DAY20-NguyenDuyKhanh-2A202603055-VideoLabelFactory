@@ -1,0 +1,19 @@
+﻿clip,canh bao,ket luan (Da sua / Hop le theo guideline / Can Loan quyet dinh),bang chung,so luong
+clip02_C07,"QCV/XEM sign 209,210 vào-ra ảnh",Hợp lệ theo guideline,"Biển còn thấy tới idx49, không tạo outside",x2
+clip02_C07,position lane 80/212 (idx38–49),Đã sửa (theo vai trò); chờ Loan xác nhận,"Làn ego nằm giữa vàng đôi 80 (trái) và trắng đứt 212 (phải): 80=L1, 212=R1 suốt đoạn, không đổi position. Camera lệch tâm → edge case",2
+clip02_C07,QCV-23 centroid nhảy (lane 80/drivable),Đã sửa / hợp lệ,Drivable 83 idx41-49 đã bỏ khoét xe máy; lane 80 idx32 do khớp nối cầu che vạch,nhiều
+clip02_C07,QCV-24 không outside cuối clip,Hợp lệ theo guideline,Đối tượng còn thấy tới idx49,5
+clip05_N4,QCV-24 vào/ra ảnh (14 track),Hợp lệ theo guideline,Đã xem ảnh gốc đủ 50 frame: thời điểm xuất hiện/biến mất khớp,15
+clip05_N4,QCV-22 đổi position lane 40/41 (6),Đã sửa,"Gán nhất quán 40=R1, 41=R2: đổi nhãn do điểm đáy hai vạch gần nhau ở idx18-24 và nhảy theo hình học, không phải đổi vị trí vật lý; ghi EC",6
+clip05_N4,"lane 40 đứt idx41-44, 78 riêng",Đã sửa,"Cùng một vạch đứt; nối 40 đến idx49, xóa 78; đo lại từng nét",-
+clip05_N4,đèn 204/23 color off,Hợp lệ theo guideline,"Mặt đèn thấy rõ tối: 204 idx14-19, 23 idx14-20; số đếm ngược vẫn sáng; không khẳng định nguyên nhân (không đủ bằng chứng)",-
+clip05_N4,đèn mặt sau 211/213,Hợp lệ theo guideline,"Hai cụm riêng: đầu nghiêng phía trên và cụm 3 đèn thẳng phía dưới, có khe giữa; facing=back,color=unknown,occluded",-
+clip05_N4,drivable 9 cắt bất thường,Đã sửa,"idx20 baseline bị cắt; idx0-26 khoét xe; idx26-39 đường chéo cắt qua taxi. Diện tích 50 frame: 216k-324k, không còn đoạn gãy",-
+clip06_N6,drivable 131 khoét xe,Đã sửa,"Đã lấp idx2-9,14-19,27-31,34,35,37-42,44-48; idx16,17,19 chỉ thêm vùng được frame lân cận phủ; đảo cỏ giữ nguyên",-
+clip06_N6,QCV-23 centroid nhảy (131),Hợp lệ theo guideline,Diện tích và polygon đổi vì xe đi qua và vì lấp khoét; đảo cỏ giữ nguyên,nhiều
+clip06_N6,QCV-24 sign không outside,Hợp lệ theo guideline,"124,137 thấy tới idx49; 126 ở mép trái từ idx10",4
+clip02_C07,QCV-22 (origin/main) image-center ordering lane 80/212 idx38-47 (20),Cần Loan/Khánh quyết định,Script dùng thứ tự theo tâm hình; guideline dùng vai trò so với làn ego. Không sửa nhãn cho khớp script,20
+clip05_N4,QCV-22 (origin/main) image-center ordering lane 40/41 (24),Cần Loan/Khánh quyết định,"Heuristic tâm hình; nhãn 40=R1, 41=R2 giữ theo vai trò và hình ảnh",24
+clip05_N4,"QCV-21 [major] (origin/main) track 211,213 ""no visible shapes""",Cần Loan/Khánh quyết định,Cả đời track occluded=1 (che một phần theo guideline mục 2); script coi occluded = không thấy. Không bỏ occluded để qua QC,2
+clip05_N4,QCV-22 (origin/main) attributes change 204/23 (4),Hợp lệ theo guideline,Đổi color green↔off theo hình ảnh (event timing đã xem ở crop 06),4
+clip06_N6,QCV-23 (origin/main) centroid jump drivable 131,Hợp lệ theo guideline,Diện tích polygon đổi theo xe đi qua; xem overlay,62
