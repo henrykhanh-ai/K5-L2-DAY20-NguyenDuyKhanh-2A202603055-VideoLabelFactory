@@ -1,0 +1,15 @@
+# Video thô, clip và ảnh cắt từ video: không commit (giữ ở ổ chung)
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+data/raw/
+data/frames/
+frames/
+clips/
+# Python
+__pycache__/
+*.pyc
+.venv/
+.env
