@@ -5,6 +5,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest.mock import patch
 
 from cvat_video import (
     compare_annotations, hungarian_max, load_annotation, polygon_iou,
@@ -12,6 +13,7 @@ from cvat_video import (
 from prelabel_video import (
     Detection, TrackResult, associate_tracks, class_ids, write_cvat_xml,
 )
+from make_clips import SourceRecord, expected_frame_names, load_sources, validate_dataset
 
 
 class PixelMask:
@@ -119,6 +121,14 @@ class CvatToolTests(unittest.TestCase):
             )
             self.assertIn("accept=0 edit=1 delete=0 missed=0", result.stdout)
 
+    def test_cvat_parser_ignores_outside_shapes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "annotation.xml"
+            path.write_text(cvat_xml(outside="yes"), encoding="utf-8")
+            annotation = load_annotation(path)
+            self.assertEqual(len(annotation.objects_at(0)), 1)
+            self.assertEqual(annotation.objects_at(2), [])
+
     def test_check_tracks_cli_reads_cvat_export(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "annotation.xml"
@@ -190,6 +200,54 @@ class CvatToolTests(unittest.TestCase):
         self.assertEqual(result["lane"], [24])
         self.assertEqual(result["drivable"], [13, 14])
         self.assertEqual(result["traffic_light"], [48])
+
+    def test_sources_csv_requires_nonempty_source_and_license_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "clip.mp4").write_bytes(b"source")
+            source_csv = root / "sources.csv"
+            source_csv.write_text(
+                "video_path,source_url,license\nclip.mp4,https://example.test,CC BY 4.0\n",
+                encoding="utf-8",
+            )
+            sources = load_sources(source_csv, 1, 0.0, require_files=True)
+            self.assertEqual(sources[0].path, (root / "clip.mp4").resolve())
+            source_csv.write_text(
+                "video_path,source_url,license\nclip.mp4,,\n", encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "must be non-empty"):
+                load_sources(source_csv, 1, 0.0, require_files=True)
+
+    def test_dataset_check_validates_ordered_frame_names_and_flags_duplicate_hashes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            video = root / "clip_01.mp4"
+            video.touch()
+            frames_dir = root / "frames" / "clip_01"
+            frames_dir.mkdir(parents=True)
+            frames_dir.joinpath("frame_0000.jpg").write_bytes(b"same-frame")
+            frames_dir.joinpath("frame_0001.jpg").write_bytes(b"same-frame")
+            contact_sheet = root / "contact_sheets" / "clip_01.jpg"
+            contact_sheet.parent.mkdir()
+            contact_sheet.touch()
+            source = SourceRecord(1, root / "source.mp4", "test source", "CC BY 4.0", 0.0)
+            with patch(
+                "make_clips.probe",
+                return_value={"frames": 2, "width": 1280, "height": 720},
+            ), patch("make_clips.probe_image_sequence", return_value=[(1280, 720)] * 2):
+                errors, warnings, summaries = validate_dataset([source], root, 2, 1280, 5.0)
+            self.assertEqual(errors, [])
+            self.assertEqual(len(warnings), 1)
+            self.assertEqual(summaries[0]["frames"], 2)
+            self.assertEqual(
+                expected_frame_names(2), ["frame_0000.jpg", "frame_0001.jpg"],
+            )
+            with patch(
+                "make_clips.probe",
+                return_value={"frames": 2, "width": 1280, "height": 720},
+            ), patch("make_clips.probe_image_sequence", return_value=[(1280, 720), (640, 360)]):
+                errors, _, _ = validate_dataset([source], root, 2, 1280, 5.0)
+            self.assertTrue(any("expected width 1280, found 640x360" in error for error in errors))
 
 
 if __name__ == "__main__":

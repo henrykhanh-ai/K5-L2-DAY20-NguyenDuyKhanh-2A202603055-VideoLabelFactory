@@ -20,9 +20,12 @@ Video thô và ảnh cắt từ video không commit vào repo (xem `.gitignore`)
 
 ## Chạy scripts (Quân)
 
-Các script dùng Python 3, thư viện chuẩn, và file export CVAT video 1.1:
+Các script CVAT dùng Python 3 và thư viện chuẩn; tạo/kiểm clip cần ffmpeg/ffprobe.
+Riêng pre-label dùng thêm dependencies ở phần Task 2:
 
 ```powershell
+python scripts/make_clips.py .\sources.csv .\clips --count 10 --frames 50 --fps 5 --width 1280 --report .\dataset_report.json
+python scripts/make_clips.py .\sources.csv .\clips --count 10 --frames 50 --fps 5 --width 1280 --check-only
 python scripts/prelabel_acceptance.py .\cvat_export\prelabel.xml .\cvat_export\corrected.xml --output .\prelabel_tracks.csv
 python scripts/iaa_video.py .\cvat_export\annotator_a.xml .\cvat_export\annotator_b.xml --report .\iaa_report.md --json .\iaa_metrics.json
 python scripts/check_tracks.py .\cvat_export\annotator.xml --frames 200
@@ -36,6 +39,16 @@ ID mapping disagreement và attribute transitions là chỉ số rà soát, khô
 xác nhận ID switch/flicker thật nếu thiếu nhãn sự kiện và kiểm chứng bằng video.
 `check_tracks.py` cũng đưa cảnh báo để người review xác nhận, không tự kết luận lỗi.
 Đọc `--help` trước khi chạy với dữ liệu thật.
+
+`make_clips.py` đọc từng dòng `sources.csv` (cột đường dẫn video như `video_path`,
+cùng `source` và `license`; có thể thêm `start_seconds`), dùng ffprobe/ffmpeg để tạo
+10 clip mặc định; mỗi clip có 50 frame ở 5 fps và rộng 1280 px. Mỗi clip có thư mục
+frame đặt tên/thứ tự chuẩn và
+contact sheet 5×4 lấy mẫu 20 frame. `--check-only` dùng lại ở Task 6 để kiểm tra số
+frame trong cả video và thư mục ảnh, độ rộng từng frame, tên/thứ tự, contact sheet
+và SHA-256 trùng lặp. Cảnh báo frame trùng cần được người làm lab xem lại; script chỉ
+kiểm tra metadata nguồn/giấy phép có giá trị, không xác minh quyền sử dụng thay cho
+người dùng.
 
 ### Task 2 pre-label
 
