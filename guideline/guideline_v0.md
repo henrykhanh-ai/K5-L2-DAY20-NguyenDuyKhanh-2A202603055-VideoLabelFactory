@@ -36,7 +36,19 @@ Lớp không chọn (crosswalk, traffic_sign, stop_line, road_arrow, road_text):
 
 Sửa pre-label, không vẽ lại: đặt keyframe khoảng 5 frame một lần và thêm keyframe ở chỗ vật đổi hướng, bị che, vào/ra ảnh hoặc đổi thuộc tính. Xem lại **mọi frame**, kể cả frame nội suy; giữ thứ tự đỉnh polyline gần → xa để hình không giật. Lệch tâm vạch ≤ 5 px.
 
-## 4. Ca chưa rõ → ghi `edge_cases.csv`, xử lý theo quy tắc gần nhất, chờ triage
+## 4. Ca khó đã gặp ở Day 11 (Road v1.0) → xử lý trong v0
 
-Vạch mờ gần mất · vạch một liền một đứt (QCVN 1.4) · mép đất/cỏ không bó vỉa · xe máy đi trên vỉa hè/lấn làn ngược chiều · đèn nhiều màu cùng sáng · chữ/logo che phần lớn mặt đường · không xác định được frame đổi position.
-Mỗi dòng ghi: clip, frame, lớp/track ID, mô tả, quy tắc hiện hành, cách đã gán, đề xuất. Round 1 không bàn cách gán overlap clip với nhau.
+| Ca (ảnh Day 11) | Xử lý trong v0 |
+|---|---|
+| Vạch đôi (A01, A04, A09, A11): Day 11 vẽ 2 polyline theo mentor, lint báo QC1-05 | **1 polyline** giữa hai nét, `kind=double`. Vạch một liền một đứt (QCVN 1.4): ghi edge case |
+| Đường không có vạch sơn (A05) | Không vẽ `lane`, không tính là thiếu; vẽ `road_curb` nếu có bó vỉa |
+| Vạch mép mòn đoạn giữa, không thấy khoảng đứt đều (A06) | `style=solid` |
+| Vạch mờ sát chân dải phân cách (A07) | Chỉ vẽ `lane` ở đoạn thấy vệt sơn; không bám chân dải bê tông thay cho vạch |
+| Vệt giống vạch: ray tàu, vết sửa đường (B06) | Không chắc là sơn: không gán, ghi edge case |
+| Đèn (B02): mặt sau cụm đèn bị nhầm là biển · đèn người đi bộ sáng xanh · cụm không sáng | `facing=back, color=unknown` · `type=pedestrian, color=green` · `color=off` (thấy rõ mặt đèn) |
+| Vạch chéo sát lề phải (A09) | Dải đỗ hoặc vùng cấm: không tính vào `direct` |
+| Xe trong làn bên cạnh chạy về phía camera (A09) | Làn ngược chiều: không gán `drivable` |
+
+## 5. Ca chưa rõ → ghi `edge_cases.csv`, xử lý theo quy tắc gần nhất, chờ triage
+
+Vạch mờ gần mất · mép đất/cỏ không bó vỉa · xe máy trên vỉa hè/lấn làn ngược chiều · đèn nhiều màu cùng sáng · chữ/logo che phần lớn mặt đường · không rõ frame đổi position. Ghi: clip, frame, lớp/track ID, mô tả, quy tắc hiện hành, cách đã gán, đề xuất. Round 1 không bàn overlap clip với nhau.
