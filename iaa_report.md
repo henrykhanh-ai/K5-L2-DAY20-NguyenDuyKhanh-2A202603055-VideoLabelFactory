@@ -1,65 +1,68 @@
 # Báo cáo đồng thuận (IAA) — overlap clip05_N4
 
-> **IAA v0 — đủ 4 annotator, 6 cặp.** Công cụ: `scripts/iaa_video.py` (box/polygon khớp IoU ≥ 0,5 bằng Hungarian; polyline khớp khi lệch ≤ 5 px). Kết quả từng cặp: `iaa_v0/<A>_<B>.md|json|txt`.
+> **IAA v0 — 4 annotator độc lập, 6 cặp** (cập nhật 04/12 21:35). Công cụ: `scripts/iaa_video.py` (box/polygon khớp IoU ≥ 0,5 bằng Hungarian; polyline khớp khi lệch ≤ 5 px). Kết quả từng cặp: `iaa_v0/<A>_<B>.md|json|txt`.
+> **Lịch sử bản nộp:** bản clip05 đầu tiên của An và của Quân trùng nhau gần tuyệt đối (drivable F1 0,99; đèn 51/51; biển 184/184) nên không độc lập. Nhóm quyết định An làm lại từ pre-label (`team_clip05_N4_An.xml` = v2), Quân sửa lỗi bản của mình (v2). Bản cũ lưu ở `cvat_export/_cu/`. Bản An v2 so với An v1: F1 0,337; so với Quân v2: F1 0,307 → độc lập.
 
 ## 1. F1 theo cặp và theo lớp
 
 | Cặp | F1 tổng | drivable | lane | traffic_light | traffic_sign | lệch polyline (px) |
 |---|---|---|---|---|---|---|
-| An – Quân | 0,575 | 0,048 | 0,575 | 1,000 | 0,893 | 0,00 |
-| An – Loan | 0,446 | 0,000 | 0,364 | 0,697 | 0,583 | 0,91 |
-| Quân – Loan | 0,459 | 0,356 | 0,344 | 0,697 | 0,520 | 0,83 |
-| An – Khánh | 0,318 | 0,000 | 0,220 | 0,882 | 0,354 | 3,26 |
-| Quân – Khánh | 0,350 | 0,323 | 0,175 | 0,882 | 0,319 | 3,14 |
-| Loan – Khánh | 0,577 | 0,709 | 0,238 | 0,752 | 0,611 | 3,41 |
-| **TB 6 cặp** | **0,454** | **0,239** | **0,319** | **0,818** | **0,547** | 1,93 |
+| An – Loan | 0,704 | 1,000 | 0,644 | 0,380 | 0,750 | 2,37 |
+| Khánh – Loan | 0,577 | 0,709 | 0,238 | 0,752 | 0,611 | 3,41 |
+| An – Khánh | 0,447 | 0,709 | 0,243 | 0,263 | 0,465 | 2,77 |
+| Quân – Loan | 0,434 | 0,000 | 0,367 | 0,697 | 0,556 | 0,00 |
+| An – Quân | 0,307 | 0,000 | 0,144 | 0,193 | 0,503 | 2,18 |
+| Quân – Khánh | 0,297 | 0,000 | 0,153 | 0,882 | 0,339 | 3,35 |
+| **TB 6 cặp** | **0,461** | **0,403** | **0,298** | **0,528** | **0,537** | 2,35 |
 
-Lệch polyline chỉ tính trên các cặp lane đã khớp; cả 6 cặp đều ≤ 5 px (ngưỡng Day 11).
+Lệch polyline chỉ tính trên các cặp lane đã khớp; cả 6 cặp ≤ 5 px (ngưỡng Day 11).
 
 ## 2. Cohen's kappa thuộc tính (trên các cặp nhãn đã khớp)
 
-| Cặp | color (đèn) | group (biển) | position (lane) | style (lane) | facing | area_type |
-|---|---|---|---|---|---|---|
-| An – Quân | 1,000 | 1,000 | 0,638 | n/a | 1,000 | n/a |
-| An – Loan | 0,393 | 0,402 | 1,000 | 0,000 | 1,000 | n/a |
-| Quân – Loan | 0,402 | 0,402 | 0,794 | 0,000 | 1,000 | n/a |
-| An – Khánh | 0,356 | 0,125 | 0,610 | n/a | 1,000 | n/a |
-| Quân – Khánh | 0,392 | 0,125 | 0,230 | n/a | 1,000 | 0,000 |
-| Loan – Khánh | 0,307 | −0,093 | 1,000 | 0,000 | 1,000 | n/a |
-| **TB** | **0,475** | **0,327** | **0,712** | 0,000 | 1,000 | — |
+| Cặp | color (đèn) | group (biển) | position (lane) | style (lane) |
+|---|---|---|---|---|
+| An – Loan | 0,976 | 0,955 | 1,000 | 1,000 |
+| Khánh – Loan | 0,307 | −0,093 | 1,000 | 0,000 |
+| An – Khánh | 0,610 | −0,002 | 1,000 | 0,000 |
+| Quân – Loan | 0,287 | 0,402 | 0,000 | n/a |
+| An – Quân | 0,367 | 0,365 | 0,000 | n/a |
+| Quân – Khánh | 0,326 | 0,125 | 0,000 | n/a |
+| **TB** | **0,479** | **0,292** | **0,500** | **0,333** |
 
-Đọc: ≥ 0,8 tốt; < 0,6 cần sửa quy tắc. "n/a" = một bên chỉ dùng một giá trị nên kappa không xác định.
+Đọc: ≥ 0,8 tốt; < 0,6 cần sửa quy tắc. "n/a" = một bên chỉ dùng một giá trị nên kappa không xác định. `facing` = 1,000 ở mọi cặp; `area_type` không xác định (mỗi bên chỉ có 1 track `direct` khớp).
 
 ## 3. ID switch và flicker (chỉ số rà soát, chưa xác nhận bằng video)
 
 | Cặp | ID mapping disagreement | Attribute transitions (flicker proxy) |
 |---|---|---|
-| An – Quân | 3 | 21 |
-| An – Loan | 0 | 8 |
-| Quân – Loan | 2 | 21 |
-| An – Khánh | 1 | 4 |
-| Quân – Khánh | 3 | 17 |
-| Loan – Khánh | 0 | 4 |
+| An – Loan | 4 | 6 |
+| Khánh – Loan | 0 | 4 |
+| An – Khánh | 1 | 2 |
+| Quân – Loan | 0 | 13 |
+| An – Quân | 2 | 11 |
+| Quân – Khánh | 1 | 9 |
+| **Tổng** | **8** | **45** |
 
 ## 4. Ba điểm đồng thuận thấp nhất → đầu vào Task 5
 
-1. **drivable — F1 TB 0,24.** Mỗi người chia vùng đi được một kiểu: An 2 track, Quân giữ nguyên 10 track `direct` của pre-label, Loan 1 track, Khánh 1 direct + 1 alternative. Quy tắc "drivable theo vai trò" chưa nói rõ cách xử lý giao lộ, dải phân cách, làn bên cạnh → **ứng viên CR số 1.**
-2. **lane — F1 TB 0,32; κ style = 0.** Khác nhau ở số vạch được vẽ và style (liền/đứt); position thì khá đồng thuận (κ TB 0,71). → **CR về điều kiện vẽ lane + cách xác định style trên vạch mờ.**
-3. **Thuộc tính biển và đèn — κ group biển TB 0,33, κ color đèn TB 0,48.** Box khớp (F1 đèn 0,82) nhưng gán nhóm biển và màu đèn khác nhau (kiểu lỗi "kappa thấp nhưng F1 cao" trong đề). → **CR làm rõ ví dụ nhóm biển (cấm / hiệu lệnh / chỉ dẫn / biển phụ) và màu đèn khi chói/nhìn nghiêng.**
+1. **lane — F1 TB 0,30; κ position 0,50; κ style 0,33.** Khác nhau ở số vạch được vẽ (An 3, Quân 5, Loan 3, Khánh 3 track) và cách gán position/style; Quân gán position khác cả 3 người (κ = 0 ở mọi cặp có Quân). → **CR về điều kiện vẽ lane, mốc gán position và cách xác định style trên vạch mờ.**
+2. **drivable — F1 TB 0,40.** An, Loan giữ 1 track drivable của pre-label (khớp nhau 100%); Khánh vẽ lại 1 direct + 1 alternative; Quân 1 direct + 1 alternative theo cách chia khác (F1 0 với cả 3 người). Quy tắc "drivable theo vai trò" chưa nói rõ biên của `direct` khi có dải phân cách, giao lộ không vạch, làn bên cạnh. → **CR số 1.**
+3. **Thuộc tính biển và đèn — κ group biển TB 0,29, κ color đèn TB 0,48.** Box biển khớp khá (F1 0,54) nhưng gán nhóm khác nhau (κ âm ở 2 cặp); màu đèn khác nhau dù box đèn khớp (F1 đèn 0,88 ở cặp Quân–Khánh nhưng κ color 0,33). → **CR làm rõ ví dụ nhóm biển (cấm / hiệu lệnh / chỉ dẫn / biển phụ) và màu đèn khi chói, nhìn nghiêng.**
 
 ## 5. Kiểm "đồng thuận cao giả" (so với pre-label)
 
-| Bản | F1 vs pre-label | lane giữ nguyên hình pre-label | drivable trùng pre-label |
-|---|---|---|---|
-| An | 0,146 | 44/44, lệch 0,00 px | 8/100 |
-| Quân | 0,374 | 109/109, lệch 0,00 px | 231/231 |
-| Loan | 0,231 | 73/77, lệch 0,27 px | 50/50 |
-| Khánh | 0,199 | 24/74, lệch 3,07 px | 52/91 |
+| Bản | F1 vs pre-label | drivable trùng pre-label (P) | lane trùng pre-label (P) | đèn trùng pre-label (P) | lệch polyline vs pre-label |
+|---|---|---|---|---|---|
+| An (v2) | 0,270 | 0,980 | 0,902 | 1,000 | 1,85 px |
+| Quân (v2) | 0,181 | 0,080 | 1,000 | 0,451 | 0,16 px |
+| Loan | 0,231 | 1,000 | 0,948 | 0,569 | 0,27 px |
+| Khánh | 0,199 | 0,571 | 0,324 | 0,510 | 3,07 px |
 
-- **An – Quân trùng tuyệt đối** ở đèn (51/51, κ color 1,000), biển (184/184 biển của An có trong bản Quân) và lane (lệch 0,00 px) → đúng dấu hiệu "đồng thuận cao giả" đề cảnh báo (cùng giữ nguyên pre-label hoặc cùng xuất phát từ một file). Cần An và Quân xác nhận làm độc lập và ghi ≥ 2 chỗ đã sửa so với pre-label.
-- Lane của An, Quân, Loan gần như giữ nguyên hình học pre-label (lệch 0–0,27 px).
+- An và Loan cùng giữ nguyên track drivable của pre-label → drivable An–Loan khớp 100% do chung pre-label, không phải xem bài nhau.
+- An giữ nguyên hình 4 track đèn của pre-label (đã xoá phần còn lại); lane của Quân và Loan gần như giữ nguyên hình pre-label (lệch < 0,3 px).
 
 ## 6. Việc tiếp theo
-- Điền 1 dòng vào tab "Bảng đồng thuận" của Sheet lớp (F1 TB 0,454; κ color 0,475; κ group 0,327; ID disagreement 9; flicker proxy 75).
+- Loan: bản clip05 còn 2 lỗi major (track 14, 15 không có shape nhìn thấy) — xoá 2 track rỗng; không ảnh hưởng số liệu IAA vì track rỗng không có object để khớp.
+- Điền 1 dòng vào tab "Bảng đồng thuận" của Sheet lớp (F1 TB 0,461; κ color 0,479; κ group 0,292; ID disagreement 8; flicker proxy 45) khi có link.
 - Task 5: triage 3 điểm trên (A người sai / B quy tắc mơ hồ / C không gán cũng đúng), ≥ 5 edge case, ≥ 3 form CR.
 - Round 2: tính lại cùng chỉ số trên clip05 sau guideline v1 → IAA v1.

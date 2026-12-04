@@ -1,56 +1,57 @@
 {
   "overall": {
-    "a_objects": 379,
+    "a_objects": 346,
     "b_objects": 361,
-    "matches": 165,
-    "precision": 0.45706371191135736,
-    "recall": 0.43535620052770446,
-    "f1": 0.445945945945946
+    "matches": 249,
+    "precision": 0.6897506925207756,
+    "recall": 0.7196531791907514,
+    "f1": 0.7043847241867043
   },
   "per_class": {
     "drivable": {
-      "a": 100,
+      "a": 50,
       "b": 50,
-      "tp": 0,
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0
+      "tp": 50,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
     },
     "lane": {
-      "a": 44,
+      "a": 41,
       "b": 77,
-      "tp": 22,
-      "precision": 0.2857142857142857,
-      "recall": 0.5,
-      "f1": 0.36363636363636365
+      "tp": 38,
+      "precision": 0.4935064935064935,
+      "recall": 0.926829268292683,
+      "f1": 0.6440677966101694
     },
     "traffic_light": {
-      "a": 51,
+      "a": 63,
       "b": 58,
-      "tp": 38,
-      "precision": 0.6551724137931034,
-      "recall": 0.7450980392156863,
-      "f1": 0.6972477064220184
+      "tp": 23,
+      "precision": 0.39655172413793105,
+      "recall": 0.36507936507936506,
+      "f1": 0.38016528925619836
     },
     "traffic_sign": {
-      "a": 184,
+      "a": 192,
       "b": 176,
-      "tp": 105,
-      "precision": 0.5965909090909091,
-      "recall": 0.5706521739130435,
-      "f1": 0.5833333333333334
+      "tp": 138,
+      "precision": 0.7840909090909091,
+      "recall": 0.71875,
+      "f1": 0.75
     }
   },
   "kappa": {
-    "color": 0.39313984168865446,
-    "facing": 1.0,
-    "group": 0.40155440414507776,
+    "area_type": null,
+    "color": 0.9758607043925603,
+    "facing": 0.7051282051282043,
+    "group": 0.9545354711179442,
     "kind": null,
     "position": 1.0,
-    "style": 0.0,
+    "style": 1.0,
     "type": null
   },
-  "mean_polyline_deviation_px": 0.9092620163901756,
-  "attribute_transitions": 8,
-  "id_mapping_disagreements": 0
+  "mean_polyline_deviation_px": 2.372880496210353,
+  "attribute_transitions": 6,
+  "id_mapping_disagreements": 4
 }

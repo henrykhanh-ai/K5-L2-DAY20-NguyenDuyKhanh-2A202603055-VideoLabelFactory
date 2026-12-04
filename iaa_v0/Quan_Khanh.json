@@ -1,28 +1,28 @@
 {
   "overall": {
-    "a_objects": 619,
+    "a_objects": 423,
     "b_objects": 433,
-    "matches": 184,
-    "precision": 0.42494226327944573,
-    "recall": 0.2972536348949919,
-    "f1": 0.34980988593155893
+    "matches": 127,
+    "precision": 0.29330254041570436,
+    "recall": 0.30023640661938533,
+    "f1": 0.29672897196261677
   },
   "per_class": {
     "drivable": {
-      "a": 231,
+      "a": 100,
       "b": 91,
-      "tp": 52,
-      "precision": 0.5714285714285714,
-      "recall": 0.22510822510822512,
-      "f1": 0.32298136645962733
+      "tp": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
     },
     "lane": {
-      "a": 109,
+      "a": 70,
       "b": 74,
-      "tp": 16,
-      "precision": 0.21621621621621623,
-      "recall": 0.14678899082568808,
-      "f1": 0.17486338797814208
+      "tp": 11,
+      "precision": 0.14864864864864866,
+      "recall": 0.15714285714285714,
+      "f1": 0.1527777777777778
     },
     "traffic_light": {
       "a": 51,
@@ -33,25 +33,24 @@
       "f1": 0.8823529411764706
     },
     "traffic_sign": {
-      "a": 228,
+      "a": 202,
       "b": 217,
       "tp": 71,
       "precision": 0.3271889400921659,
-      "recall": 0.31140350877192985,
-      "f1": 0.31910112359550563
+      "recall": 0.35148514851485146,
+      "f1": 0.33890214797136037
     }
   },
   "kappa": {
-    "area_type": 0.0,
-    "color": 0.39233716475095776,
+    "color": 0.3259259259259259,
     "facing": 1.0,
     "group": 0.12497297297297295,
     "kind": null,
-    "position": 0.22994652406417113,
+    "position": 0.0,
     "style": null,
     "type": null
   },
-  "mean_polyline_deviation_px": 3.1412160782269964,
-  "attribute_transitions": 17,
-  "id_mapping_disagreements": 3
+  "mean_polyline_deviation_px": 3.3527655988524527,
+  "attribute_transitions": 9,
+  "id_mapping_disagreements": 1
 }
