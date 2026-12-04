@@ -256,6 +256,49 @@ class CvatToolTests(unittest.TestCase):
             findings = inspect_annotation(load_annotation(path), 2)
         self.assertTrue(any("expected at most one" in message for _, _, message in findings))
 
+    def test_track_qc_downgrades_all_occluded_track_to_review(self):
+        boxes = "".join(
+            f'<box frame="{frame}" xtl="0" ytl="0" xbr="10" ybr="20" occluded="1" keyframe="1">'
+            '<attribute name="color">red</attribute></box>'
+            for frame in range(3)
+        )
+        xml = (
+            '<annotations><meta><task><size>3</size></task></meta>'
+            '<track id="1" label="traffic_light"><attribute name="type">vehicle</attribute>'
+            f'<attribute name="facing">front</attribute>{boxes}</track></annotations>'
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "annotation.xml"
+            path.write_text(xml, encoding="utf-8")
+            findings = inspect_annotation(load_annotation(path), 3)
+        self.assertTrue(any(
+            code == "QCV-21" and severity == "review" and "every keyframe is occluded" in message
+            for code, severity, message in findings
+        ))
+        self.assertFalse(any(severity == "major" for _, severity, _ in findings))
+
+    def test_track_qc_long_occlusion_is_review_not_major(self):
+        def box(frame, occluded):
+            return (
+                f'<box frame="{frame}" xtl="0" ytl="0" xbr="10" ybr="20" '
+                f'occluded="{occluded}" keyframe="1"><attribute name="color">red</attribute></box>'
+            )
+        boxes = box(0, 0) + "".join(box(frame, 1) for frame in range(1, 12)) + box(12, 0)
+        xml = (
+            '<annotations><meta><task><size>13</size></task></meta>'
+            '<track id="1" label="traffic_light"><attribute name="type">vehicle</attribute>'
+            f'<attribute name="facing">front</attribute>{boxes}</track></annotations>'
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "annotation.xml"
+            path.write_text(xml, encoding="utf-8")
+            findings = inspect_annotation(load_annotation(path), 13)
+        self.assertTrue(any(
+            code == "QCV-24" and severity == "review" and "more than 10" in message
+            for code, severity, message in findings
+        ))
+        self.assertFalse(any(code == "QCV-24" and severity == "major" for code, severity, _ in findings))
+
     def test_guideline_schema_defaults_load_from_labels_v0_json(self):
         config = Path(__file__).resolve().parents[1] / "configs" / "labels_v0.json"
         defaults = load_attribute_defaults(config)
