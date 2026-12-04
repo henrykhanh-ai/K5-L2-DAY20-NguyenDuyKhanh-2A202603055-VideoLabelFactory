@@ -12,7 +12,6 @@ Theo dõi tiến độ: Google Sheet nội bộ của nhóm.
 | `prelabel_report.md` | Model, accept / edit / delete / missed, 3 điểm model bỏ sót |
 | `edge_cases.csv` | ≥ 5 ca + ID các form đề xuất (≥ 3) |
 | `qc2_sheet.csv`, `decision.md` | QA ≥ 60 nhãn; memo Release / Hold / Rework |
-| `present.pdf` | 5 slide |
 | `scripts/` | Script nhóm tự viết (Quân) |
 | `slides/CREDITS.md` | Nguồn 9 clip (CC BY) và giấy phép |
 
