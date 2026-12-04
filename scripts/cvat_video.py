@@ -90,9 +90,12 @@ def load_annotation(path: str | Path) -> Annotation:
     for element in root.findall("track"):
         track_id = element.attrib.get("id", "")
         label = element.attrib.get("label", "")
+        track_attributes = _attributes(element)
         keyframes: dict[int, State | None] = {}
         kinds: set[str] = set()
         for shape in list(element):
+            if shape.tag == "attribute":
+                continue
             if shape.tag not in {"box", "polygon", "polyline"}:
                 unsupported.append(f"track {track_id}: {shape.tag}")
                 continue
@@ -107,8 +110,9 @@ def load_annotation(path: str | Path) -> Annotation:
             points = _points(shape, kind)
             if kind == "box" and (len(points) != 4 or points[2] < points[0] or points[3] < points[1]):
                 raise ValueError(f"Invalid box geometry in track {track_id}, frame {frame}")
+            attributes = {**track_attributes, **_attributes(shape)}
             keyframes[frame] = State(
-                frame, label, track_id, kind, points, _attributes(shape),
+                frame, label, track_id, kind, points, attributes,
                 shape.attrib.get("occluded", "0") == "1",
             )
         if len(kinds) > 1:
