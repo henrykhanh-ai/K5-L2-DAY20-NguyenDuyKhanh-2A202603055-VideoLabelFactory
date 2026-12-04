@@ -18,7 +18,8 @@ from prelabel_video import (
 )
 from check_tracks import inspect_annotation
 from create_cvat_tasks import (
-    build_plan, create_tasks, discover_videos, main as create_cvat_tasks_main,
+    build_plan, create_tasks, discover_videos, load_assignment_plan,
+    main as create_cvat_tasks_main,
 )
 from make_clips import SourceRecord, expected_frame_names, load_sources, validate_dataset
 
@@ -397,6 +398,39 @@ class CvatToolTests(unittest.TestCase):
         self.assertEqual(data["tasks"][0]["name"], "clip_01")
         self.assertNotIn("task_id", data["tasks"][0])
 
+    def test_cvat_assignment_plan_creates_independent_overlap_tasks(self):
+        config = Path(__file__).parents[1] / "configs" / "cvat_task_assignments_v0.json"
+        round_name, assignments = load_assignment_plan(config)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            videos = []
+            for clip in (
+                "clip01_C01", "clip02_C07", "clip03_C03", "clip04_N2",
+                "clip05_N4", "clip06_N6", "clip07_N5",
+            ):
+                video = root / f"{clip}.mp4"
+                video.touch()
+                videos.append(video)
+            plan = build_plan(videos, "", assignments, round_name=round_name)
+
+        self.assertEqual(len(plan), 10)
+        overlap = [item for item in plan if item["clip"] == "clip05_N4"]
+        self.assertEqual(
+            {item["member"] for item in overlap},
+            {"An", "Loan", "Quân", "Khánh"},
+        )
+        self.assertTrue(all(item["independent"] for item in overlap))
+        self.assertEqual(
+            next(item for item in plan if item["clip"] == "clip03_C03")["role"],
+            "Annotator + Reviewer / QA",
+        )
+        self.assertEqual(
+            next(
+                item for item in overlap if item["member"] == "Quân"
+            )["role"],
+            "Annotator",
+        )
+
     def test_cvat_task_script_uploads_one_video_per_project_task(self):
         class FakeTaskRequest:
             def __init__(self, **kwargs):
@@ -439,6 +473,51 @@ class CvatToolTests(unittest.TestCase):
         self.assertEqual(fake_tasks.calls[0]["resources"], [str(videos[0])])
         self.assertEqual(fake_tasks.calls[0]["data_params"], {"frame_step": 1})
 
+    def test_cvat_task_script_sets_assignee_id(self):
+        class FakeTaskRequest:
+            def __init__(self, **kwargs):
+                self.kwargs = kwargs
+
+        class FakeResourceType:
+            LOCAL = "local"
+
+        class FakeTasks:
+            def __init__(self):
+                self.calls = []
+
+            def create_from_data(self, **kwargs):
+                self.calls.append(kwargs)
+                return type("Task", (), {"id": 12, "size": 50})()
+
+        fake_tasks = FakeTasks()
+        with tempfile.TemporaryDirectory() as directory:
+            video = Path(directory) / "clip05_N4.mp4"
+            video.touch()
+            plan = [{
+                "name": "Round 1 - An - clip05_N4 (independent)",
+                "input_file": str(video),
+                "assignee_id": 42,
+                "member": "An",
+                "role": "Annotator",
+            }]
+            created = create_tasks(
+                type("Client", (), {"tasks": fake_tasks})(),
+                FakeTaskRequest,
+                FakeResourceType,
+                "http://localhost:8080",
+                7,
+                plan,
+                1,
+                None,
+            )
+
+        self.assertEqual(len(created), 1)
+        self.assertEqual(created[0]["task_id"], 12)
+        self.assertEqual(fake_tasks.calls[0]["spec"].kwargs, {
+            "name": "Round 1 - An - clip05_N4 (independent)",
+            "project_id": 7,
+            "assignee_id": 42,
+        })
 
 if __name__ == "__main__":
     unittest.main()

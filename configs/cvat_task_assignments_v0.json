@@ -1,0 +1,59 @@
+{
+  "round": "Round 1",
+  "assignments": [
+    {
+      "member": "An",
+      "role": "Annotator",
+      "clip": "clip01_C01"
+    },
+    {
+      "member": "An",
+      "role": "Annotator",
+      "clip": "clip04_N2"
+    },
+    {
+      "member": "Loan",
+      "role": "Annotator",
+      "clip": "clip02_C07"
+    },
+    {
+      "member": "Loan",
+      "role": "Annotator",
+      "clip": "clip06_N6"
+    },
+    {
+      "member": "Quân",
+      "role": "Annotator + Reviewer / QA",
+      "clip": "clip03_C03"
+    },
+    {
+      "member": "Khánh",
+      "role": "Guideline owner",
+      "clip": "clip07_N5"
+    },
+    {
+      "member": "An",
+      "role": "Annotator",
+      "clip": "clip05_N4",
+      "independent": true
+    },
+    {
+      "member": "Loan",
+      "role": "Annotator",
+      "clip": "clip05_N4",
+      "independent": true
+    },
+    {
+      "member": "Quân",
+      "role": "Annotator",
+      "clip": "clip05_N4",
+      "independent": true
+    },
+    {
+      "member": "Khánh",
+      "role": "Guideline owner",
+      "clip": "clip05_N4",
+      "independent": true
+    }
+  ]
+}

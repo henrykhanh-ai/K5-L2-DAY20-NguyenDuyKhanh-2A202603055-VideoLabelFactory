@@ -62,15 +62,23 @@ sau đó được đóng bằng `outside` và khi nhận diện lại sẽ dùng
 CVAT video 1.1; `--run-report` ghi model, ngưỡng và các giới hạn cần review. Dùng
 `--no-sam2` nếu cần chỉ tạo keyframe để CVAT nội suy.
 
-PyTorch CUDA cần được cài theo hướng dẫn tương ứng với máy trước khi cài
-`requirements-prelabel.txt`. Ví dụ:
+Trên Windows, cài PyTorch CUDA trước rồi cài các dependency còn lại. Ví dụ dưới
+đây dùng wheel CUDA 12.6 đã kiểm tra nhận GTX 1050 (compute capability 6.1); không
+cần cài riêng CUDA Toolkit:
 
 ```powershell
-python -m pip install -r requirements-prelabel.txt
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install "torch==2.14.1+cu126" --index-url https://download.pytorch.org/whl/cu126
+.\.venv\Scripts\python.exe -m pip install -r requirements-prelabel.txt
+.\.venv\Scripts\python.exe -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+.\.venv\Scripts\python.exe scripts\prelabel_video.py .\frames\clip_01 --output .\cvat_export\clip_01_prelabel.xml --run-report .\cvat_export\clip_01_report.json --no-sam2 --keyframe-stride 5 --device cuda
 ```
 
-Mask2Former/SAM 2.1 bản large cần GPU đáng kể; nếu hết VRAM, chạy trên máy coach
-hoặc dùng `--device cpu` (sẽ chậm). Thuộc tính không suy ra đáng tin cậy từ semantic
+Mask2Former/SAM 2.1 bản large cần GPU đáng kể. GTX 1050 4 GB đã xác nhận chạy được
+CUDA và FP16, nhưng chưa xác nhận đủ VRAM để suy luận Mask2Former; `--no-sam2`
+giảm tải đáng kể. Nếu báo hết VRAM, dùng GPU mạnh hơn hoặc `--device cpu` (sẽ
+chậm). Thuộc tính không suy ra đáng tin cậy từ semantic
 mask sẽ nhận giá trị mặc định trong script/config; `drivable` direct/alternative,
 nhóm/hướng biển, đoạn vạch đứt, cắt cảnh và phân biệt che khuất/ra khỏi ảnh không
 thể xác định đáng tin cậy chỉ bằng mask. Phải review mọi frame và sửa pre-label
@@ -80,20 +88,33 @@ vẫn là cờ rà soát heuristic, không thay thế việc xem video.
 
 ### Tạo task trên CVAT
 
-`create_cvat_tasks.py` tạo một task cho mỗi video trong thư mục (hoặc một task
-nếu truyền một file). Task được thêm vào project đã có và kế thừa labels của
-project; hãy dùng project đã cấu hình theo `configs/labels_v0.json`. Chạy preview
-trước; chỉ khi thêm `--execute` script mới upload clip và tạo task. CVAT PAT được
-đọc từ biến môi trường, không truyền trực tiếp trong command:
+`create_cvat_tasks.py` có thể tạo task theo từng video thông thường hoặc theo
+assignment plan. `configs/cvat_task_assignments_v0.json` khớp bảng phân công Round 1:
+6 clip riêng và 4 task độc lập cho overlap `clip05_N4`, tổng cộng 10 task. Mỗi task
+được gán cho CVAT user tương ứng; script cần ID số của từng user qua file JSON
+cục bộ (không commit file này). Các task được thêm vào project đã có và kế thừa
+labels của project; hãy dùng project đã cấu hình theo `configs/labels_v0.json`.
+Chạy preview trước; chỉ khi thêm `--execute` script mới upload clip và tạo task.
+CVAT PAT được đọc từ biến môi trường, không truyền trực tiếp trong command:
 
 ```powershell
 python -m pip install -r requirements-cvat.txt
 $env:CVAT_ACCESS_TOKEN = "<PAT from CVAT Profile > Security>"
-python scripts/create_cvat_tasks.py .\clips --host https://cvat.example.com --project-id 123 --report .\cvat_tasks.json
-python scripts/create_cvat_tasks.py .\clips --host https://cvat.example.com --project-id 123 --report .\cvat_tasks.json --execute
+@'
+{
+  "An": 11,
+  "Loan": 12,
+  "Quân": 13,
+  "Khánh": 14
+}
+'@ | Set-Content -Encoding utf8 .\cvat_user_ids.json
+python scripts/create_cvat_tasks.py ..\main7 --host http://localhost:8080 --project-id 123 --assignment-plan .\configs\cvat_task_assignments_v0.json --report .\cvat_tasks.json
+python scripts/create_cvat_tasks.py ..\main7 --host http://localhost:8080 --project-id 123 --assignment-plan .\configs\cvat_task_assignments_v0.json --assignee-ids .\cvat_user_ids.json --report .\cvat_tasks.json --execute
 ```
 
 CVAT SDK yêu cầu Python 3.11 trở lên. Nếu project thuộc organization, thêm
 `--organization <slug>`. Sau khi chạy xong, `cvat_tasks.json` lưu tên task, clip
-nguồn, ID và URL để đối chiếu sheet. Script không tạo project, không xóa task và
-không đính kèm annotations.
+nguồn, thành viên, vai trò, ID người nhận, task ID và URL để đối chiếu sheet.
+Vai trò Reviewer / QA được ghi trong report và task được giao cho user đó;
+script không tự bật quy trình review riêng của CVAT. Script không tạo project,
+không xóa task và không đính kèm annotations.
