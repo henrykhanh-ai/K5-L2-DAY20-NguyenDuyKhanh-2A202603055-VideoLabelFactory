@@ -103,6 +103,75 @@ class CvatToolTests(unittest.TestCase):
             metrics = compare_annotations(load_annotation(path_a), load_annotation(path_b), 3)
             self.assertLess(metrics["overall"]["f1"], 1.0)
 
+    def test_iaa_all_pairs_pattern_and_file_override(self):
+        from iaa_all_pairs import parse_overrides, resolve_path
+        directory = Path("d")
+        self.assertEqual(
+            resolve_path(directory, "team_{clip}_R2_{name}.xml", "clip05_N4", "Quan", {}),
+            directory / "team_clip05_N4_R2_Quan.xml",
+        )
+        overrides = parse_overrides(["Loan=other/loan.xml"])
+        self.assertEqual(
+            resolve_path(directory, "team_{clip}_{name}.xml", "clip05_N4", "Loan", overrides),
+            Path("other/loan.xml"),
+        )
+        with self.assertRaises(ValueError):
+            parse_overrides(["Loan"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, height in (("An", "10"), ("Khanh", "10"), ("Quan", "30")):
+                (root / f"team_clip05_N4_R2_{name}.xml").write_text(cvat_xml(height), encoding="utf-8")
+            (root / "loan.xml").write_text(cvat_xml("10"), encoding="utf-8")
+            out = root / "out"
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("iaa_all_pairs.py")),
+                 "--dir", str(root), "--out", str(out),
+                 "--pattern", "team_{clip}_R2_{name}.xml",
+                 "--file", f"Loan={root / 'loan.xml'}"],
+                capture_output=True, text=True, check=True,
+            )
+            summary = (out / "summary.md").read_text(encoding="utf-8")
+            for pair in ("An – Khanh", "An – Loan", "Khanh – Quan", "Loan – Quan"):
+                self.assertIn(pair, summary)
+            self.assertEqual(len(list(out.glob("*.json"))), 6)
+
+    def test_iaa_all_pairs_rejects_unsafe_input_and_reports_missing_pairs(self):
+        from iaa_all_pairs import resolve_path, validate_names
+        with self.assertRaises(ValueError):
+            validate_names(["An", "An"])
+        with self.assertRaises(ValueError):
+            validate_names(["..", "An"])
+        with self.assertRaises(ValueError):
+            validate_names(["a/b"])
+        with self.assertRaises(ValueError):
+            validate_names(["a_b", "c"])
+        from iaa_all_pairs import parse_overrides, validate_metrics
+        validate_metrics({"overall": {"f1": 0.5}, "per_class": {"lane": {"f1": 1}},
+                          "mean_polyline_deviation_px": None})
+        for bad in ({"overall": {"f1": "x"}, "per_class": {}},
+                    {"overall": {"f1": float("nan")}, "per_class": {}},
+                    {"overall": {"f1": 0.5}, "per_class": {"lane": {}}},
+                    {"overall": {"f1": 0.5}, "per_class": {}, "id_mapping_disagreements": "n"},
+                    {"overall": {"f1": 0.5}, "per_class": {}, "mean_polyline_deviation_px": "n"}):
+            with self.assertRaises((ValueError, KeyError)):
+                validate_metrics(bad)
+        with self.assertRaises(ValueError):
+            parse_overrides(["Loan=a.xml", "Loan=b.xml"])
+        with self.assertRaises(ValueError):
+            resolve_path(Path("d"), "{missing}.xml", "c", "An", {})
+        with self.assertRaises(ValueError):
+            resolve_path(Path("d"), "../{name}.xml", "c", "An", {})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "team_clip05_N4_An.xml").write_text(cvat_xml(), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("iaa_all_pairs.py")),
+                 "--dir", str(root), "--out", str(root / "out"), "--names", "An", "Quan"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Skipped (missing file): An-Quan", result.stderr)
+
     def test_prelabel_cli_counts_same_id_attribute_edit(self):
         with tempfile.TemporaryDirectory() as directory:
             prelabel = Path(directory) / "prelabel.xml"
