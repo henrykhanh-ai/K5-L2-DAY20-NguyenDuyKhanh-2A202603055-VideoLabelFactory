@@ -40,7 +40,7 @@ LOT = {  # clip -> (xml, nguoi gan R1, ghi chu phien ban)
 ANNOTATOR = {"clip01_C01": "An", "clip02_C07": "Loan", "clip03_C03": "Quan", "clip04_N2": "An",
              "clip05_N4": "An (gold, nen R2 Khanh)", "clip06_N6": "Loan", "clip07_N5": "Khanh"}
 COLS = ["sample_id", "clip", "xml_file", "annotator", "class", "track_id", "frame_1based", "frame_0based",
-        "third", "kind", "attributes", "occluded", "image_file",
+        "third", "kind", "attributes", "occluded", "image_file", "reviewer",
         "ket_qua", "error_code", "severity", "evidence_note"]
 
 
@@ -71,10 +71,13 @@ def main():
     ap.add_argument("--per-clip", type=int, default=9)
     ap.add_argument("--xml-dir", type=Path, default=Path("cvat_export"))
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--exclude", nargs="*", default=[], help="clip bo khoi mau (vd clip05_N4)")
+    ap.add_argument("--id-prefix", default="LOT-S")
+    ap.add_argument("--an-clips", nargs="*", default=[], help="clip giao An QA; con lai giao Loan")
     a = ap.parse_args()
     rnd = random.Random(a.seed)
     rows, summary = [], []
-    for clip in sorted(LOT):
+    for clip in sorted(c for c in LOT if c not in a.exclude):
         ann = load_annotation(a.xml_dir / LOT[clip])
         shapes = defaultdict(lambda: defaultdict(list))  # class -> track -> [State]
         for tr in ann.tracks:
@@ -115,7 +118,8 @@ def main():
                          "third": third(st.frame) + 1, "kind": st.kind, "attributes": attrs,
                          "occluded": int(st.occluded), "image_file": f"{clip}_{st.frame + 1:03d}.png"})
     for i, r in enumerate(rows, 1):
-        r["sample_id"] = f"LOT-S{i:03d}"
+        r["sample_id"] = f"{a.id_prefix}{i:03d}"
+        r["reviewer"] = "An" if r["clip"] in a.an_clips else "Loan"
         for k in ("ket_qua", "error_code", "severity", "evidence_note"):
             r[k] = ""
     a.out.parent.mkdir(parents=True, exist_ok=True)

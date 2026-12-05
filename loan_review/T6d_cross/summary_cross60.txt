@@ -1,0 +1,13 @@
+tong 60 id trung 0 clip ['clip01_C01', 'clip02_C07', 'clip03_C03', 'clip04_N2', 'clip06_N6', 'clip07_N5'] co clip05 False
+tu QA clip cua minh: []
+{'CHO_CR_DUYET': 6, 'PASS': 41, 'MAJOR': 4, 'CHUA_XAC_MINH': 5, 'SEVERE': 2, 'MINOR': 2}
+PASS: 41 = 68.33%
+MINOR: 2 = 3.33%
+MAJOR: 4 = 6.67%
+SEVERE: 2 = 3.33%
+CHO_CR_DUYET: 6 = 10.00%
+CHUA_XAC_MINH: 5 = 8.33%
+theo reviewer: {'Loan': {'CHO_CR_DUYET': 6, 'PASS': 25, 'MAJOR': 4, 'CHUA_XAC_MINH': 3, 'SEVERE': 2}, 'An': {'PASS': 16, 'CHUA_XAC_MINH': 2, 'MINOR': 2}}
+theo annotator: {'An': {'CHO_CR_DUYET': 4, 'PASS': 15, 'CHUA_XAC_MINH': 1}, 'Khanh': {'CHO_CR_DUYET': 2, 'MAJOR': 3, 'PASS': 5}, 'Loan': {'PASS': 16, 'CHUA_XAC_MINH': 2, 'MINOR': 2}, 'Quan': {'MAJOR': 1, 'CHUA_XAC_MINH': 2, 'PASS': 5, 'SEVERE': 2}}
+theo clip: {'clip01_C01': {'CHO_CR_DUYET': 4, 'PASS': 6}, 'clip02_C07': {'PASS': 8, 'CHUA_XAC_MINH': 2}, 'clip03_C03': {'MAJOR': 1, 'CHUA_XAC_MINH': 2, 'PASS': 5, 'SEVERE': 2}, 'clip04_N2': {'PASS': 9, 'CHUA_XAC_MINH': 1}, 'clip06_N6': {'MINOR': 2, 'PASS': 8}, 'clip07_N5': {'CHO_CR_DUYET': 2, 'MAJOR': 3, 'PASS': 5}}
+xml commit: [('team_clip01_C01_An.xml', '3e550c4'), ('team_clip02_C07_Loan.xml', '29d808b'), ('team_clip03_C03_Quan.xml', '038b073'), ('team_clip04_N2_An.xml', '84d7a5c'), ('team_clip06_N6_Loan_v1guideline.xml', '2a23ace'), ('team_clip07_N5_Khanh.xml', '038b073')]
