@@ -9,7 +9,7 @@
       <overlap>0</overlap>
       <bugtracker></bugtracker>
       <created>2026-12-04 08:28:04.162633+00:00</created>
-      <updated>2026-12-05 02:31:58.859137+00:00</updated>
+      <updated>2026-12-05 04:25:32.789337+00:00</updated>
       <subset>default</subset>
       <start_frame>0</start_frame>
       <stop_frame>49</stop_frame>
@@ -152,7 +152,7 @@ back</values>
         </label>
       </labels>
     </job>
-    <dumped>2026-12-05 02:32:14.007808+00:00</dumped>
+    <dumped>2026-12-05 04:26:35.422165+00:00</dumped>
     <original_size>
       <width>1280</width>
       <height>720</height>
@@ -1296,22 +1296,22 @@ back</values>
   </track>
   <track id="12" label="traffic_light" source="manual">
     <box frame="46" keyframe="1" outside="0" occluded="0" xtl="1089.40" ytl="256.10" xbr="1106.30" ybr="292.00" z_order="0">
-      <attribute name="color">unknown</attribute>
+      <attribute name="color">green</attribute>
       <attribute name="type">vehicle</attribute>
       <attribute name="facing">front</attribute>
     </box>
     <box frame="47" keyframe="1" outside="0" occluded="0" xtl="1098.20" ytl="244.00" xbr="1119.66" ybr="287.30" z_order="0">
-      <attribute name="color">unknown</attribute>
+      <attribute name="color">green</attribute>
       <attribute name="type">vehicle</attribute>
       <attribute name="facing">front</attribute>
     </box>
     <box frame="48" keyframe="1" outside="0" occluded="0" xtl="1114.10" ytl="236.30" xbr="1134.33" ybr="284.19" z_order="0">
-      <attribute name="color">unknown</attribute>
+      <attribute name="color">green</attribute>
       <attribute name="type">vehicle</attribute>
       <attribute name="facing">front</attribute>
     </box>
     <box frame="49" keyframe="1" outside="0" occluded="0" xtl="1126.50" ytl="229.40" xbr="1149.06" ybr="283.69" z_order="0">
-      <attribute name="color">unknown</attribute>
+      <attribute name="color">green</attribute>
       <attribute name="type">vehicle</attribute>
       <attribute name="facing">front</attribute>
     </box>
@@ -1436,68 +1436,6 @@ back</values>
     </polygon>
   </track>
   <track id="16" label="traffic_sign" source="manual">
-    <box frame="35" keyframe="1" outside="0" occluded="0" xtl="801.00" ytl="315.00" xbr="815.00" ybr="329.00" z_order="0">
-      <attribute name="group">warning</attribute>
-      <attribute name="facing">front</attribute>
-    </box>
-    <box frame="36" keyframe="1" outside="0" occluded="0" xtl="803.00" ytl="313.00" xbr="815.00" ybr="329.00" z_order="0">
-      <attribute name="group">warning</attribute>
-      <attribute name="facing">front</attribute>
-    </box>
-    <box frame="37" keyframe="1" outside="0" occluded="0" xtl="803.00" ytl="314.00" xbr="816.00" ybr="329.00" z_order="0">
-      <attribute name="group">warning</attribute>
-      <attribute name="facing">front</attribute>
-    </box>
-    <box frame="38" keyframe="1" outside="0" occluded="0" xtl="804.00" ytl="313.00" xbr="817.00" ybr="328.00" z_order="0">
-      <attribute name="group">warning</attribute>
-      <attribute name="facing">front</attribute>
-    </box>
-    <box frame="39" keyframe="1" outside="0" occluded="0" xtl="804.00" ytl="312.00" xbr="818.00" ybr="328.00" z_order="0">
-      <attribute name="group">warning</attribute>
-      <attribute name="facing">front</attribute>
-    </box>
-    <box frame="40" keyframe="1" outside="0" occluded="0" xtl="802.00" ytl="313.00" xbr="817.00" ybr="329.00" z_order="0">
-      <attribute name="group">warning</attribute>
-      <attribute name="facing">front</attribute>
-    </box>
-    <box frame="41" keyframe="1" outside="0" occluded="0" xtl="804.00" ytl="312.00" xbr="818.00" ybr="327.00" z_order="0">
-      <attribute name="group">warning</attribute>
-      <attribute name="facing">front</attribute>
-    </box>
-    <box frame="42" keyframe="1" outside="0" occluded="0" xtl="805.00" ytl="310.00" xbr="819.00" ybr="327.00" z_order="0">
-      <attribute name="group">warning</attribute>
-      <attribute name="facing">front</attribute>
-    </box>
-    <box frame="43" keyframe="1" outside="0" occluded="0" xtl="804.00" ytl="310.00" xbr="818.00" ybr="327.00" z_order="0">
-      <attribute name="group">warning</attribute>
-      <attribute name="facing">front</attribute>
-    </box>
-    <box frame="44" keyframe="1" outside="0" occluded="0" xtl="805.00" ytl="309.00" xbr="819.00" ybr="326.00" z_order="0">
-      <attribute name="group">warning</attribute>
-      <attribute name="facing">front</attribute>
-    </box>
-    <box frame="45" keyframe="1" outside="0" occluded="0" xtl="803.00" ytl="309.00" xbr="817.00" ybr="325.00" z_order="0">
-      <attribute name="group">warning</attribute>
-      <attribute name="facing">front</attribute>
-    </box>
-    <box frame="46" keyframe="1" outside="0" occluded="0" xtl="803.00" ytl="308.00" xbr="818.00" ybr="326.00" z_order="0">
-      <attribute name="group">warning</attribute>
-      <attribute name="facing">front</attribute>
-    </box>
-    <box frame="47" keyframe="1" outside="0" occluded="0" xtl="802.00" ytl="308.00" xbr="818.00" ybr="326.00" z_order="0">
-      <attribute name="group">warning</attribute>
-      <attribute name="facing">front</attribute>
-    </box>
-    <box frame="48" keyframe="1" outside="0" occluded="0" xtl="801.00" ytl="307.00" xbr="815.00" ybr="325.00" z_order="0">
-      <attribute name="group">warning</attribute>
-      <attribute name="facing">front</attribute>
-    </box>
-    <box frame="49" keyframe="1" outside="0" occluded="0" xtl="799.00" ytl="305.00" xbr="814.00" ybr="319.00" z_order="0">
-      <attribute name="group">warning</attribute>
-      <attribute name="facing">front</attribute>
-    </box>
-  </track>
-  <track id="17" label="traffic_sign" source="manual">
     <box frame="45" keyframe="1" outside="0" occluded="0" xtl="307.00" ytl="323.00" xbr="332.00" ybr="338.00" z_order="0">
       <attribute name="group">prohibitory</attribute>
       <attribute name="facing">front</attribute>
@@ -1519,7 +1457,7 @@ back</values>
       <attribute name="facing">front</attribute>
     </box>
   </track>
-  <track id="18" label="traffic_sign" source="manual">
+  <track id="17" label="traffic_sign" source="manual">
     <box frame="4" keyframe="1" outside="0" occluded="0" xtl="876.00" ytl="302.38" xbr="884.57" ybr="313.48" z_order="0">
       <attribute name="group">information</attribute>
       <attribute name="facing">side</attribute>
@@ -1573,7 +1511,7 @@ back</values>
       <attribute name="facing">side</attribute>
     </box>
   </track>
-  <track id="19" label="traffic_sign" source="manual">
+  <track id="18" label="traffic_sign" source="manual">
     <box frame="0" keyframe="1" outside="0" occluded="0" xtl="726.00" ytl="280.00" xbr="751.00" ybr="313.28" z_order="0">
       <attribute name="facing">front</attribute>
       <attribute name="group">prohibitory</attribute>
@@ -1587,7 +1525,7 @@ back</values>
       <attribute name="group">prohibitory</attribute>
     </box>
   </track>
-  <track id="20" label="traffic_sign" source="manual">
+  <track id="19" label="traffic_sign" source="manual">
     <box frame="38" keyframe="1" outside="0" occluded="0" xtl="655.86" ytl="262.55" xbr="673.18" ybr="283.91" z_order="0">
       <attribute name="facing">front</attribute>
       <attribute name="group">mandatory</attribute>
@@ -1637,7 +1575,7 @@ back</values>
       <attribute name="group">mandatory</attribute>
     </box>
   </track>
-  <track id="21" label="traffic_sign" source="manual">
+  <track id="20" label="traffic_sign" source="manual">
     <box frame="17" keyframe="1" outside="0" occluded="1" xtl="511.67" ytl="163.20" xbr="558.88" ybr="239.48" z_order="0">
       <attribute name="group">prohibitory</attribute>
       <attribute name="facing">front</attribute>
@@ -1675,7 +1613,7 @@ back</values>
       <attribute name="facing">front</attribute>
     </box>
   </track>
-  <track id="22" label="traffic_sign" source="manual">
+  <track id="21" label="traffic_sign" source="manual">
     <box frame="25" keyframe="1" outside="0" occluded="0" xtl="967.00" ytl="327.00" xbr="985.00" ybr="337.00" z_order="0">
       <attribute name="group">prohibitory</attribute>
       <attribute name="facing">front</attribute>
@@ -1777,7 +1715,7 @@ back</values>
       <attribute name="facing">front</attribute>
     </box>
   </track>
-  <track id="23" label="traffic_sign" source="manual">
+  <track id="22" label="traffic_sign" source="manual">
     <box frame="2" keyframe="1" outside="0" occluded="0" xtl="474.70" ytl="311.40" xbr="495.00" ybr="338.90" z_order="0">
       <attribute name="group">information</attribute>
       <attribute name="facing">front</attribute>
@@ -1867,7 +1805,7 @@ back</values>
       <attribute name="facing">front</attribute>
     </box>
   </track>
-  <track id="24" label="traffic_sign" source="manual">
+  <track id="23" label="traffic_sign" source="manual">
     <box frame="1" keyframe="1" outside="0" occluded="0" xtl="664.00" ytl="330.00" xbr="684.30" ybr="347.30" z_order="0">
       <attribute name="facing">front</attribute>
       <attribute name="group">prohibitory</attribute>
@@ -1949,7 +1887,7 @@ back</values>
       <attribute name="group">prohibitory</attribute>
     </box>
   </track>
-  <track id="25" label="traffic_sign" source="manual">
+  <track id="24" label="traffic_sign" source="manual">
     <box frame="1" keyframe="1" outside="0" occluded="0" xtl="664.00" ytl="347.50" xbr="684.60" ybr="368.00" z_order="0">
       <attribute name="facing">front</attribute>
       <attribute name="group">supplementary</attribute>
@@ -2031,7 +1969,7 @@ back</values>
       <attribute name="group">supplementary</attribute>
     </box>
   </track>
-  <track id="26" label="traffic_sign" source="manual">
+  <track id="25" label="traffic_sign" source="manual">
     <box frame="0" keyframe="1" outside="0" occluded="0" xtl="726.00" ytl="315.20" xbr="751.00" ybr="344.00" z_order="0">
       <attribute name="facing">front</attribute>
       <attribute name="group">supplementary</attribute>
@@ -2045,7 +1983,7 @@ back</values>
       <attribute name="group">supplementary</attribute>
     </box>
   </track>
-  <track id="27" label="traffic_sign" source="manual">
+  <track id="26" label="traffic_sign" source="manual">
     <box frame="26" keyframe="1" outside="0" occluded="0" xtl="790.50" ytl="318.00" xbr="800.50" ybr="326.00" z_order="0">
       <attribute name="facing">front</attribute>
       <attribute name="group">warning</attribute>
