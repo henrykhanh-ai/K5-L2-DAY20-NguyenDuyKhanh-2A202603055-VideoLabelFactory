@@ -1,6 +1,6 @@
 # Exit ticket và Retro — An (G03)
 
-Số liệu lấy từ repo tại origin/main (05/12): `iaa_report.md`, `iaa_v1/IAA_v1_report.md` (f49c7eb), `decision.md`, `triage/gold_notes_clip05.md`. Phần "Điều tôi đổi cách làm" là nhận định cá nhân, An cần đọc lại và sửa theo ý mình trước khi nộp.
+Số liệu lấy từ repo tại origin/main (05/12): `iaa_report.md`, `iaa_v1/IAA_v1_report.md` (f49c7eb), `decision.md` (af93b86), `triage/gold_notes_clip05.md`. Phần "Điều tôi đổi cách làm" là nhận định cá nhân, An cần đọc lại và sửa theo ý mình trước khi nộp.
 
 ## Exit ticket (3 câu, nộp qua form của coach)
 
@@ -27,9 +27,9 @@ Số liệu lấy từ repo tại origin/main (05/12): `iaa_report.md`, `iaa_v1/
 - Kèm theo: bảng ví dụ nhóm biển và ngưỡng màu đèn (CR-G03-03), `dashed` khi thấy ≥ 2 vệt (CR-G03-02).
 
 **3. Nếu có thêm 1 giờ, nhóm sẽ làm gì?**
-- Làm R2 của An và Loan trên clip05 để IAA v1 đủ 6 cặp (hiện mới 1/6 cặp, chưa kết luận "đạt").
-- Sửa màu đèn T9/T11 ở clip04 (9 shape ngoài mẫu cùng lỗi, thêm 1 Major là Rework: 3/60 = 5,00 % → 4/60 = 6,67 %), và QA mẫu chéo thêm clip02, 03, 06, 07 (hiện QA chỉ phủ clip01 và clip04).
-- Hỏi coach cách đọc "vạch làn liền" vì drivable phụ thuộc vào nó.
+- **Sửa các lỗi QA đã tìm ra rồi QA lại bằng mẫu mới:** QA kiểm chéo 60 shape (6 clip, Loan 40 + An 20) cho PASS 41, lỗi nặng 2 (3,33 %), lỗi chính 4 (6,67 % > 5 %), chờ CR 6, chưa xác minh 5, nên quyết định hiện là **Rework**. Cần sửa 2 lỗi nặng ở clip03 (T4 f1, T14 f29), biên drivable clip03 T1 và clip07 T11, occluded clip07 T6, group clip07 T8; sau đó lấy mẫu mới để xem lỗi chính xuống dưới 5 % chưa.
+- **Làm R2 của An và Loan trên clip05** để IAA v1 đủ 6 cặp (hiện mới 1/6 cặp Khánh–Quân, F1 0,297 → 0,740, chưa kết luận "đạt").
+- **Xin coach làm rõ:** cách đọc "vạch làn liền" (6 shape drivable chờ CR-G03-01 chưa tính vào lỗi), định nghĩa QC2-13…20 và bảng severity; Khánh xác nhận 2 lỗi nhẹ của An (QC1-08 hay QC1-07), vì nếu xếp thành lỗi chính thì Major 6/60 = 10,00 %.
 
 ## Điều tôi đổi cách làm sau lab (An điền)
 
