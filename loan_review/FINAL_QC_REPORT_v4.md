@@ -35,3 +35,6 @@ PASS 1 (ảnh gốc) và PASS 2 (overlay) đủ 50 frame mỗi clip, ghi riêng 
 
 ## 7. Chưa làm / chờ nhóm
 Export chính thức chờ duyệt. T5a/T5b/T6d: chưa có IAA v0, guideline v1, team-gold, Round 2; chỉ chuẩn bị mẫu trong `prep_task5_6/`. Không mở annotation overlap của thành viên khác.
+
+---
+**Ghi chú sau T3c (2026-12-04):** clip02_C07 có candidate mới sau review T3c của Quân (lane 212 nối thêm idx35–37, lane 80 đơn giản hóa RDP, hai biển 209/210 chỉnh theo chiều cao nhìn thấy). Candidate chờ duyệt, chưa phải bản chính thức; chi tiết xem `T3c_REPORT.md`. Số liệu trong báo cáo v4 ở trên là số liệu lịch sử của bản v4 và không được sửa. clip06_N6 và clip05_N4 không đổi.

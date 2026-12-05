@@ -88,8 +88,16 @@ def inspect_annotation(
             key=lambda state: state.frame,
         )
         if not visible:
-            report("QCV-21", "major", f"Track {track.track_id} has no visible shapes")
-            continue
+            # `occluded` also marks partial occlusion, so a track that is
+            # occluded on every keyframe may still be partly visible.
+            report(
+                "QCV-21", "review",
+                f"Track {track.track_id}: every keyframe is occluded; verify the "
+                "object is fully hidden (partial occlusion keeps occluded=1)",
+            )
+            visible = sorted(keyframe_states, key=lambda state: state.frame)
+            if not visible:
+                continue
 
         if track.label == "drivable":
             drivable_tracks.append(track)
@@ -181,8 +189,10 @@ def inspect_annotation(
                 occluded_run += 1
                 if occluded_run == OCCLUSION_TOLERANCE_FRAMES + 1:
                     report(
-                        "QCV-24", "major",
-                        f"Track {track.track_id}: occlusion exceeds {OCCLUSION_TOLERANCE_FRAMES} frames",
+                        "QCV-24", "review",
+                        f"Track {track.track_id}: occluded for more than {OCCLUSION_TOLERANCE_FRAMES} "
+                        "consecutive frames; if the object is fully hidden, end the track and "
+                        "start a new ID (partial occlusion is allowed)",
                     )
             else:
                 occluded_run = 0
