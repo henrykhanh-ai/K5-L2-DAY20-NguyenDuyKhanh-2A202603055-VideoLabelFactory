@@ -1,0 +1,48 @@
+﻿TONG MAU 63
+  PASS            50/63 = 79.37%
+  MINOR           0/63 = 0.00%
+  MAJOR           5/63 = 7.94%
+  SEVERE          1/63 = 1.59%
+  MAJOR_CHO_CR    4/63 = 6.35%
+  CHUA_XAC_MINH   3/63 = 4.76%
+
+Ty le Major doc lap / tong mau: 5/63 = 7.94%  | Wilson95 [3.4, 17.3]
+Ty le Major + Severe: 6/63 = 9.52%
+Kich ban coach DUYET CR-G03-01 (Major doc lap + Major-cho-CR): 9/63 = 14.29%; + Severe: 10/63 = 15.87%
+Kich ban coach TU CHOI CR (chi Major doc lap): 5/63 = 7.94%
+Mau da xac minh (khong tinh chua xac minh): 60; Major doc lap tren mau da xac minh: 5/60 = 8.33%
+Kich ban xau nhat (chua xac minh deu la Major): 12/63 = 19.05%
+Kich ban tot nhat ve chua xac minh (deu PASS), CR bi tu choi: 5/63 = 7.94%
+
+PHAN BO THEO CLIP (mau 9/clip; quan the = so shape co hinh)
+clip | quan the | PASS | MAJOR | MAJOR_CHO_CR | SEVERE | CHUA_XM | Major_doclap/9
+clip01_C01 | 250 | 5 | 0 | 4 | 0 | 0 | 0/9
+clip02_C07 | 125 | 9 | 0 | 0 | 0 | 0 | 0/9
+clip03_C03 | 450 | 5 | 2 | 0 | 1 | 1 | 2/9
+clip04_N2 | 472 | 9 | 0 | 0 | 0 | 0 | 0/9
+clip05_N4 | 378 | 8 | 0 | 0 | 0 | 1 | 0/9
+clip06_N6 | 209 | 8 | 1 | 0 | 0 | 0 | 1/9
+clip07_N5 | 638 | 6 | 2 | 0 | 0 | 1 | 2/9
+Tong quan the 2522 shape. Uoc luong co trong so theo quy mo clip (moi clip lay mau deu 9 shape):
+  Major doc lap 10.51% | Major + Major-cho-CR 14.91% | Severe 1.98%  (uoc luong tho; mau chum theo track, khong dung de suy rong cho toan bo dataset)
+
+THEO ANNOTATOR
+An: 27 mau | PASS 22 MAJOR 0 MAJOR_CHO_CR 4 SEVERE 0 CHUA_XM 1
+Khanh: 9 mau | PASS 6 MAJOR 2 MAJOR_CHO_CR 0 SEVERE 0 CHUA_XM 1
+Loan: 18 mau | PASS 17 MAJOR 1 MAJOR_CHO_CR 0 SEVERE 0 CHUA_XM 0
+Quan: 9 mau | PASS 5 MAJOR 2 MAJOR_CHO_CR 0 SEVERE 1 CHUA_XM 1
+
+THEO LOP
+lane: 14 mau | PASS 12 MAJOR 0 MAJOR_CHO_CR 0 SEVERE 0 CHUA_XM 2
+drivable: 13 mau | PASS 5 MAJOR 3 MAJOR_CHO_CR 4 SEVERE 0 CHUA_XM 1
+traffic_light: 11 mau | PASS 10 MAJOR 0 MAJOR_CHO_CR 0 SEVERE 1 CHUA_XM 0
+traffic_sign: 25 mau | PASS 23 MAJOR 2 MAJOR_CHO_CR 0 SEVERE 0 CHUA_XM 0
+
+THEO MA LOI (chi shape loi)
+QC1-07 MAJOR: 3
+QC1-07 MAJOR_CHO_CR: 4
+QC1-08 SEVERE: 1
+QC1-09 MAJOR: 1
+QCV-24 MAJOR: 1
+
+Track khac nhau trong mau: 51; track loi (Major/Severe doc lap): 6 [('clip03_C03', '1'), ('clip03_C03', '10'), ('clip03_C03', '4'), ('clip06_N6', '2'), ('clip07_N5', '11'), ('clip07_N5', '8')]; them track Major-cho-CR: 2 [('clip01_C01', '3'), ('clip01_C01', '4')]; track chua xac minh: 3 [('clip03_C03', '22'), ('clip05_N4', '13'), ('clip07_N5', '12')]
