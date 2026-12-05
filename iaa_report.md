@@ -1,7 +1,7 @@
 # Báo cáo đồng thuận (IAA) — overlap clip05_N4
 
 > **IAA v0 — 4 annotator độc lập, 6 cặp** (cập nhật 04/12 21:35). Công cụ: `scripts/iaa_video.py` (box/polygon khớp IoU ≥ 0,5 bằng Hungarian; polyline khớp khi lệch ≤ 5 px). Kết quả từng cặp: `iaa_v0/<A>_<B>.md|json|txt`.
-> **Lịch sử bản nộp:** bản clip05 đầu tiên của An và của Quân trùng nhau gần tuyệt đối (drivable F1 0,99; đèn 51/51; biển 184/184) nên không độc lập. Nhóm quyết định An làm lại từ pre-label (`team_clip05_N4_An.xml` = v2), Quân sửa lỗi bản của mình (v2). Bản cũ lưu ở `cvat_export/_cu/`. Bản An v2 so với An v1: F1 0,337; so với Quân v2: F1 0,307 → độc lập.
+> **Lịch sử bản nộp:** bản clip05 đầu tiên của An (`_cu/team_clip05_N4_An_v1.xml`) và bản export đầu tiên của Quân (`_cu/team_clip05_N4_Quan (1).zip`, cùng nội dung `_cu/team_clip05_N4_Quan_v2_fixed.xml`) trùng nhau gần tuyệt đối (drivable F1 0,990; đèn 51/51; biển 184/184) nên không độc lập. (File `_cu/team_clip05_N4_Quan_v1.xml` là bản khác: so với An v1 drivable F1 0,048, đèn 51/51, biển 184/184; kiểm lại 05/12.) Nhóm quyết định An làm lại từ pre-label (`team_clip05_N4_An.xml` = v2), Quân sửa lỗi bản của mình (v2). Bản cũ lưu ở `cvat_export/_cu/`. Bản An v2 so với An v1: F1 0,337; so với Quân v2: F1 0,307 → độc lập.
 
 ## 1. F1 theo cặp và theo lớp
 
@@ -62,7 +62,40 @@ Lệch polyline chỉ tính trên các cặp lane đã khớp; cả 6 cặp ≤ 
 - An giữ nguyên hình 4 track đèn của pre-label (đã xoá phần còn lại); lane của Quân và Loan gần như giữ nguyên hình pre-label (lệch < 0,3 px).
 
 ## 6. Việc tiếp theo
-- Loan: bản clip05 còn 2 lỗi major (track 14, 15 không có shape nhìn thấy) — xoá 2 track rỗng; không ảnh hưởng số liệu IAA vì track rỗng không có object để khớp.
+- ~~Loan: xoá track 14, 15~~ → đã quyết giữ: 2 track đèn bị che một phần suốt đời là nhãn hợp lệ theo CR-G03-05 (`check_tracks.py` đã sửa, chỉ còn cảnh báo review).
 - Điền 1 dòng vào tab "Bảng đồng thuận" của Sheet lớp (F1 TB 0,461; κ color 0,479; κ group 0,292; ID disagreement 8; flicker proxy 45) khi có link.
 - Task 5: triage 3 điểm trên (A người sai / B quy tắc mơ hồ / C không gán cũng đúng), ≥ 5 edge case, ≥ 3 form CR.
 - Round 2: tính lại cùng chỉ số trên clip05 sau guideline v1 → IAA v1.
+
+## 7. IAA v1 — sau guideline v1 và Round 2
+
+Chi tiết và số từng cặp: `iaa_v1/IAA_v1_report.md`, `iaa_v1/Khanh_Quan.*` (Quân tính, Khánh kiểm lại bằng `scripts/iaa_video.py` cùng tham số v0, ra cùng số).
+
+**Đầu vào:** `team_clip05_N4_R2_Khanh.xml` (Khánh sửa bản của An, 15 track) và `team_clip05_N4_R2_Quan.xml` (Quân sửa bản của Loan, 18 track, MD5 `1927f215…`), sửa độc lập theo guideline v1. Gold của An chỉ để tham chiếu, không vào IAA.
+
+**So đúng cặp** (v1 chỉ có 1 cặp độc lập nên không so với trung bình 6 cặp của v0):
+
+| | F1 tổng | drivable | lane | traffic_light | traffic_sign | lệch polyline (px) |
+|---|---|---|---|---|---|---|
+| v0 Quân – Khánh | 0,297 | 0,000 | 0,153 | 0,882 | 0,339 | 3,35 |
+| **v1 Khánh – Quân** | **0,740** | **1,000** | 0,220 | 0,842 | **0,776** | 2,67 |
+
+| κ | color (đèn) | group (biển) | position | style | facing |
+|---|---|---|---|---|---|
+| v0 Quân – Khánh | 0,326 | 0,125 | 0,000 | n/a | 1,000 |
+| **v1 Khánh – Quân** | **0,827** | 0,428 | 1,000 | 1,000 | 0,498 |
+
+ID mapping disagreement 1 → 0; flicker proxy 9 → 8 (chỉ số rà soát).
+
+**So với gold (tham chiếu):** R2 Khánh F1 0,835; R2 Quân F1 0,810.
+
+**Đọc kết quả**
+- Tăng rõ ở đúng các điểm đã gửi CR: drivable 0 → 1,000 (CR-G03-01), κ color 0,33 → 0,83 và F1 biển 0,34 → 0,78 (CR-G03-03), κ position/style 0 → 1,0 (CR-G03-02).
+- Còn thấp: lane F1 0,22 (Khánh vẽ vạch ngắn, chỉ f26–34; Quân vẽ dài tới đáy ảnh, khớp gold 0,949), κ group biển 0,43 (< 0,6), κ facing 0,50 (chưa rõ nguyên nhân).
+- **Minh bạch về thời điểm:** cả hai bản R2 bỏ `alternative` và bản Quân vẽ lại `direct` sau khi đối chiếu ảnh theo CR-G03-01 và sau khi gold đã có. F1 tổng của cặp qua các lần sửa: 0,532 → 0,599 → **0,740** (số chính thức). Mức tăng drivable vì vậy phản ánh việc áp đúng CR-G03-01 sau kiểm chéo, không phải hai người tự đồng thuận ngay lần đầu.
+- 5 CR (và CR-G03-06) còn chờ coach; quy tắc nào bị Reject thì tính lại.
+
+## 8. Việc tiếp theo (sau v1)
+- Lane: vẫn là lớp đồng thuận thấp nhất → ứng viên cho guideline v2 (độ dài vạch cần vẽ, vạch xa).
+- Biển: κ group 0,43 → xem lại các biển `warning`/`other` mà gold chốt `prohibitory`/`mandatory`.
+- Điền dòng v1 vào tab "Bảng đồng thuận" của Sheet lớp.

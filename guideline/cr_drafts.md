@@ -25,3 +25,10 @@ Nguồn: 3 điểm đồng thuận thấp nhất trong `iaa_report.md` (IAA v0) 
 
 ## Nháp 4 (tuỳ chọn) — overlay/logo video (EC-07-03)
 - **proposed_rule:** overlay/logo/phụ đề của video không gán nhãn nào; nhãn bên dưới vẽ như không bị che.
+
+## Nháp 6 — màu vạch lane khi mòn / dưới nắng (CR-G03-06, từ T5a-02)
+- **evidence:** clip05_N4 f16–42, vạch liền bên trái (cùng hình học: Loan–Quân lệch 0,0 px, An 2,2 px); Loan và An gán `color=yellow`, Quân và Khánh gán `white`. Ảnh f30: vạch màu vàng nhạt/be dưới nắng, bị mòn.
+- **current_rule:** v0/v1 §1 lane: "color white/yellow/other"; không có quy tắc khi màu không rõ.
+- **problem:** 2 – 2 người gán hai màu khác nhau cho cùng một vạch; màu nhìn thấy đổi theo frame (nắng, bóng), dễ gán theo frame đang xem.
+- **proposed_rule:** `color` lấy theo đoạn vạch rõ nhất trong cả track, không theo frame chói/bóng; còn thấy sắc vàng ở đoạn rõ nhất = `yellow`; vẫn không phân biệt được = `other`; `color` cố định cả track.
+- **impact:** lane clip05 (vạch L1 ở 4 bản Round 1, 2 bản R2, gold); các clip khác: rà lại vạch tim mòn nếu có.
