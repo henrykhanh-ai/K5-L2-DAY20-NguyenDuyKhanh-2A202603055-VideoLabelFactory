@@ -26,3 +26,7 @@ Chi tiết từng shape: `triage/qc2_sheet_An_clip02_clip06.csv` (cột giống 
 - Kiểm bằng mắt trên ảnh 1280 px, shape nhỏ (< 12 px) khó chắc chắn.
 - Mã lỗi: chỉ dùng QC1-01…12, QC2-13…20, QCV-21…24 (không dùng QCD). Trích đề trên Drive không có bảng nghĩa QC1/QC2, nên 2 dòng Minor ghi **QC1-08** theo cách Loan dùng trong `qc2_sheet.csv` (hình/box không sát vật). Loan hoặc Khánh xác nhận mã này, nếu khác thì sửa cột `error_code`.
 - Kết luận (Release, Hold, Rework) do Loan viết trong `decision.md` sau khi gộp mẫu, không phải ở đây.
+
+## Cập nhật sau khi Loan gộp (decision.md, af93b86)
+- Loan đã gộp 20 shape của An vào `qc2_sheet.csv` (60 shape: Loan 40 + An 20). Kết quả toàn lô: PASS 41, lỗi nặng 2, lỗi chính 4, lỗi nhẹ 2, chờ CR 6, chưa xác minh 5 → Rework (đề xuất).
+- Loan ghi: vùng lái (drivable) thuộc QC1-07 (mức chính), nên 2 lỗi nhẹ của An (QC1-08, clip06 T2) có thể phải xếp thành lỗi chính; khi đó Major 6/60 = 10,00 %. Cần Khánh xác nhận mã và mức; nếu xếp lại thì sửa cột `error_code` và `severity` trong `triage/qc2_sheet_An_clip02_clip06.csv` và `qc2_sheet.csv`.
