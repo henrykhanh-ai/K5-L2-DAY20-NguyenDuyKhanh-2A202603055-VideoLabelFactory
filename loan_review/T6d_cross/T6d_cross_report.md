@@ -104,7 +104,7 @@ clip03 T1 nhảy 155–259 px ở f16→17 và f27→28 (QCV-23 nhẹ, chưa ph�
 
 F1 Khánh–Quân 0,297 → 0,740; drivable 0 → 1,000; lane 0,153 → 0,220; đèn 0,882 → 0,842; biển 0,339 → 0,776; kappa color 0,326 → 0,827; kappa group 0,125 → 0,428; kappa facing 1,000 → 0,498. Overlap clip05 so với team-gold (số của leader trong TXT): Khánh R2 F1 0,835, Quân R2 F1 0,810. Clip05 là bản team-gold đề xuất, **chờ leader xác nhận**.
 
-**Tình trạng Form và coach chưa xác minh được:** connector Google Sheets chưa được cấp quyền trong phiên này, nên tôi không đọc được tab Form. Ghi nhận đang có (theo Khánh): CR-04 và CR-06 có trên tab Form; người gửi và kết quả coach chưa có bằng chứng. Không ghi số Form đã gửi.
+**Tình trạng Form và coach (xác minh 05/12 qua ChatGPT đọc trực tiếp tab "Đề xuất cập nhật (Form)"):** hiện chỉ có CR-G03-04 (Loan) và CR-G03-06 (Khánh). Chưa thấy CR-G03-01, 02, 03, 05; chưa có xác nhận coach duyệt. Loan không tự đọc được Sheet (connector chưa cấp quyền). Vì vậy 6 ca chờ CR-G03-01 chưa tính Major.
 
 ## 8. Đầu vào còn thiếu để chốt decision.md
 
@@ -149,3 +149,6 @@ Kiểm: 60 dòng, 6 clip riêng, không có clip05, 0 ID trùng, không ai tự 
 
 ### Barem
 Mẫu 60 ≥ 60; có lỗi nặng (≥ 1 → Rework); lỗi chính 6,67% > 5% → Rework. Quyết định đề xuất: **Rework** (đề xuất nghiệm thu theo phạm vi và rubric hiện có). Điều kiện còn mở: Khánh xác nhận gộp hai danh sách mẫu; Quân xác nhận mức nặng của hai lỗi đèn; coach duyệt/bác CR-G03-01. Hai lỗi nặng vẫn đủ để quyết định Rework dù tỷ lệ lỗi chính thay đổi thế nào.
+
+### Cập nhật 05/12 (Form CR)
+Tab Form chỉ có CR-G03-04 (Loan) và CR-G03-06 (Khánh); chưa thấy CR-G03-01, 02, 03, 05; chưa có coach duyệt. Kết quả 60 shape giữ nguyên (PASS 41, Minor 2, Major 4 = 6,67%, Severe 2, chờ CR 6, chưa xác minh 5). Quyết định Rework ở mức **đề xuất nghiệm thu**, chờ Khánh xác nhận (a) phương pháp sampling của An được gộp và (b) mã/mức của hai lỗi Minor của An.
