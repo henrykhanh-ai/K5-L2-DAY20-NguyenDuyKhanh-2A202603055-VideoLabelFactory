@@ -1,8 +1,8 @@
-# IAA v1 — clip05_N4 sau Round 2 (BẢN NHÁP, chờ Quân duyệt)
+# IAA v1 — clip05_N4 sau Round 2
 
 Công cụ: `scripts/iaa_all_pairs.py` → `scripts/iaa_video.py` (box/polygon khớp IoU ≥ 0,5; polyline lệch ≤ 5 px). Kết quả từng cặp: `iaa_v1/Khanh_Quan.*`, `Khanh_gold.*`, `Quan_gold.*`.
 
-**Đầu vào:** `team_clip05_N4_R2_Khanh.xml` (Khánh sửa bản của An; bản push 05/12 11:01, đã bỏ `alternative`, 15 track) và `team_clip05_N4_R2_Quan.xml` (Quân sửa bản của Loan; đã gỡ `alternative` theo v1 nên còn 18 track), sửa độc lập theo guideline v1 (nháp, coach chưa duyệt CR). Gold của An (`team_clip05_N4_gold.xml`, 19 track trong file; ghi chú nói 16) chỉ dùng làm tham chiếu, không dùng để tính IAA giữa hai annotator.
+**Đầu vào:** `team_clip05_N4_R2_Khanh.xml` (Khánh sửa bản của An; bản push 05/12 11:01, đã bỏ `alternative`, 15 track) và `team_clip05_N4_R2_Quan.xml` (Quân sửa bản của Loan; đã gỡ `alternative` theo v1 nên còn 18 track), sửa độc lập theo guideline v1 (nháp, coach chưa duyệt CR). Gold của An (`team_clip05_N4_gold.xml`, 19 track) chỉ dùng làm tham chiếu, không dùng để tính IAA giữa hai annotator.
 
 ## 1. Cặp R2 độc lập: Khánh – Quân (v1) so với cùng cặp ở v0
 
@@ -38,3 +38,6 @@ Lưu ý khi so sánh: v0 là 6 cặp (TB F1 0,461), v1 chỉ có **1 cặp độ
 ## 4. Chưa xác nhận
 - Chưa xem video để kiểm các cặp lệch; số liệu chỉ từ `iaa_video.py`.
 - CR-G03-01…05 còn "chờ coach": nếu coach đổi quy tắc, drivable, group biển và màu đèn cần tính lại.
+
+## 5. Ghi chú về thời điểm sửa
+- Cả hai bản R2 đều bỏ `alternative` (theo CR-G03-01) sau khi gold của An có. Tính trên hai bản R2 nộp lần đầu (còn `alternative`) thì F1 tổng là 0,532; con số chính thức của báo cáo này là 0,599.
