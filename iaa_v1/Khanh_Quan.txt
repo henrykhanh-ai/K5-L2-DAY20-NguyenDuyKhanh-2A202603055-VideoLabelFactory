@@ -1,8 +1,8 @@
 Frames compared: 50
-Objects: A=359 B=392 matched=213
-Precision=0.543 Recall=0.593 F1=0.567
+Objects: A=319 B=392 matched=213
+Precision=0.543 Recall=0.668 F1=0.599
 Per-class:
-  drivable: A=90 B=50 TP=0 P=0.000 R=0.000 F1=0.000
+  drivable: A=50 B=50 TP=0 P=0.000 R=0.000 F1=0.000
   lane: A=41 B=59 TP=11 P=0.186 R=0.268 F1=0.220
   traffic_light: A=60 B=54 TP=48 P=0.889 R=0.800 F1=0.842
   traffic_sign: A=168 B=229 TP=154 P=0.672 R=0.917 F1=0.776

@@ -1,15 +1,15 @@
 {
   "overall": {
-    "a_objects": 359,
+    "a_objects": 319,
     "b_objects": 392,
     "matches": 213,
     "precision": 0.5433673469387755,
-    "recall": 0.5933147632311978,
-    "f1": 0.567243675099867
+    "recall": 0.6677115987460815,
+    "f1": 0.5991561181434598
   },
   "per_class": {
     "drivable": {
-      "a": 90,
+      "a": 50,
       "b": 50,
       "tp": 0,
       "precision": 0.0,
