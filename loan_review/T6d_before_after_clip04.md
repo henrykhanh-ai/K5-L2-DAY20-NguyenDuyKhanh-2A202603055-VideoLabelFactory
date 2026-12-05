@@ -1,34 +1,51 @@
-# T6d — Bảng trước/sau clip04_N2 qua 3 vòng QA (dùng cho slide 5)
+# T6d — QA clip04_N2 qua 4 vòng (dùng cho slide 5)
 
-Đối chiếu theo nhãn + frame + hình dạng, không theo track ID (ID đã đổi). Xác nhận bằng ảnh `E:\Day20_data\frames\clip04_N2\clip04_N2_NNN.png` (frame hiển thị = XML + 1). Vòng 1 = export 3e550c4 (04/12); vòng 2 = sau 5c78241; vòng 3 = sau c4560f3 (An, 05/12 11:29).
+Ảnh gốc: `E:/Day20_data/frames/clip04_N2/clip04_N2_NNN.png` (frame hiển thị = XML + 1). Đối chiếu theo nhãn + frame + hình, không theo track ID (ID đã đổi nhiều lần).
 
-## Từng shape
+| Vòng | Export (commit) | Mẫu | PASS | Minor | Major | Severe | Chưa xác minh | Quyết định |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 3e550c4 (04/12) | Mẫu 1: 60 shape, seed 20 | 43 | 0 | 13 (21,7%) | 0 | 4 | Rework |
+| 2 | 5c78241 | Mẫu 1 (kiểm lại 17 shape có vấn đề) | 54 | 0 | 2 (3,33%) | 0 | 4 | Hold |
+| 3 | c4560f3 | Mẫu 1 | 56 | 0 | 4 (6,67%) | 0 | 0 | Rework |
+| 4 | 84d7a5c (05/12 11:56) | **Mẫu 2**: 60 shape mới, seed 20 trên export mới | 57 | 0 | 3 (5,00%) | 0 | 0 | **Hold** |
 
-| Mẫu | Đối tượng | Vòng 1 | Vòng 2 (5c78241) | Vòng 3 (c4560f3) | Bằng chứng vòng 3 |
-|---|---|---|---|---|---|
-| S037–S045 (9) | T1 đèn, f13, 18, 22, 39, 44–48 | Major QC1-08 (box gồm bộ đếm ngược) | PASS (box chỉ còn cụm đèn) | PASS (không đổi) | Ảnh 013…048 |
-| S047–S048 (2) | T9 đèn, f48–49 | Major QC1-08 | PASS | PASS (không đổi) | Ảnh 048, 049 |
-| S046 | T12 đèn dọc, f47 | Major QC1-08 (color=unknown) | Major (không đổi) | **PASS** | color=green ở 4/4 shape; ảnh 047 thấy đèn tròn xanh sáng |
-| S051 | Biển tam giác cảnh báo, f43 | Major QC1-10 (một box gồm tam giác + tấm phụ) | Major (T16 không đổi, thêm T27 chồng) | **PASS** | Box (805,310)–(816,320) chỉ bao tam giác, warning/front; track trùng đã xoá. Ghi nhận: tấm phụ chưa có box riêng (≈ 11×8–9 px, sát ngưỡng 8 px) |
-| S050 | T13 biển xanh xe buýt, f40 | Chưa xác minh | Chưa xác minh | **Major** | Ảnh 040 phóng 16×: biển chữ nhật xanh có xe buýt + mũi tên; v1: chữ nhật xanh = information, đang gán mandatory |
-| S034–S036 | T15 drivable alternative, f5, 6, 12 | Chưa xác minh | Chưa xác minh | **Major (3)** | Ảnh 005/006/012: giao lộ rộng, không có vạch làn liền; CR-G03-01 (nháp): alternative chỉ khi có vạch liền |
-| 43 shape còn lại | clip01 (24) + clip04 (19) | PASS | PASS | PASS | XML không đổi qua cả hai commit (T23 chỉ đổi ID); không xem lại ảnh |
+**Giới hạn so sánh:** vòng 1–3 dùng cùng một mẫu; vòng 4 dùng mẫu khác (28/60 shape trùng theo clip + frame + track ID, nhưng ID clip04 đã đổi nên chỉ mang tính tham khảo; phân bố lớp cũng khác). Vì vậy **không kết luận "lỗi giảm từ 13 xuống 3"**. Kết quả vòng 4 chỉ là ước lượng độc lập trên mẫu 2, và 5,00% đúng bằng ngưỡng (không vượt).
 
-## Tổng hợp
+## Đối chiếu mẫu 1 (cũ) trên XML mới 84d7a5c
 
-| Chỉ số | Vòng 1 | Vòng 2 | Vòng 3 |
+| Nhóm shape mẫu 1 | Kết quả trên bản mới |
+|---|---|
+| T1 ×9, T9 ×2 (bộ đếm ngược) | Hình không đổi, vẫn PASS |
+| T12 (color), T24 (trước là T16/T27, biển tam giác) | Vẫn PASS, lỗi cũ không tái phát |
+| S050 T13 mandatory | Nay `information`, xác nhận ảnh (biển chữ nhật xanh làn xe buýt) → PASS |
+| S034–S036 T15 alternative | **Không còn** (An xoá đúng CR-G03-01; T0 direct không đổi) → không tính PASS, không tính lỗi |
+| S052 T2 mandatory, S049 T10 other | Nay `information`. Ở R1–R3 tôi chấm PASS khi còn mandatory/other (nhận định lỏng): ghi nhận là lỗi bị bỏ sót, đã được sửa |
+| 43 shape còn lại | Không đổi nội dung |
+
+Tức mẫu 1 trên bản mới: 57 shape chấm được, 57 PASS, 3 shape không còn. Chi tiết từng dòng: `loan_review/qc2_sheet_mau1_vong1-4.csv`.
+
+## Xác minh từng chỉnh sửa của An (ảnh gốc)
+
+| Chỉnh sửa | Kết quả | Bằng chứng |
+|---|---|---|
+| T13/T7 → information (cùng T2, T10, T17) | Đúng | Ảnh 010, 045, 042: biển chữ nhật xanh (3 làn, làn xe buýt, xe con); T7 bị cột che một phần (occluded), f46 chỉ thấy dải ≈ 3 px |
+| Xoá T15 alternative | Đúng | Không còn `alternative` trong file; polygon T0 direct 50 frame giống hệt c4560f3 nên không mất vùng direct |
+| Đèn f0–2 → red | Đúng | Ảnh 001–003: đèn đỏ sáng. Ngoài mẫu: ảnh 004 (XML f3) gán green nhưng thấy bóng xanh chưa sáng, box còn dính mép bộ đếm |
+| Tách cụm 3 biển | Đúng | T26 (cấm đỗ, f43–49), T27 (cấm, f43–49), T28 (supplementary, f47–49): mỗi đối tượng một box, đúng group, không chồng, không đứt |
+| Biển phụ | Đúng | T25 supplementary f26–49 (24 frame liên tục, cao ≥ 9 px) dưới T24 warning; không trùng box |
+| T12 green, T16 trùng | Không tái phát | T12 green 4/4; chỉ còn một track tam giác (T24) |
+
+## Lỗi còn lại (Major trong mẫu 2)
+
+| Mẫu | Đối tượng | Lỗi | Bằng chứng |
 |---|---|---|---|
-| PASS | 43 | 54 | 56 |
-| Major | 13 (21,7%) | 2 (3,33%) | 4 (6,67%) |
-| Minor / Severe | 0 / 0 | 0 / 0 | 0 / 0 |
-| Chưa xác minh | 4 | 4 | 0 |
-| Track có Major | 4/18 | 2/18 | 2/18 |
-| Quyết định | Rework | Hold | **Rework** |
+| M2-S046 | T11 f40 | color=unknown, bóng xanh sáng rõ | Ảnh 040 phóng 7× |
+| M2-S047 | T9 f38 | như trên | Ảnh 038 |
+| M2-S048 | T9 f39 | như trên | Ảnh 039 |
 
-Vòng 3: số Major tăng không phải do An làm hỏng thêm; 4 shape trước đây chưa xác minh nay có bằng chứng ảnh và quy tắc v1 nháp cho thấy là lỗi. Hai lỗi T12, T16 đã hết.
+Ngoài mẫu (không tính vào 60 shape, cùng kiểu lỗi): T9 ảnh 38–40 (3 shape) và T11 ảnh 40–45 (6 shape) đều `unknown` dù bóng xanh sáng (ảnh 042–044 không bị che). Nếu An sửa cả hai track, mẫu 2 sẽ về 0 Major. Cần An xem lại: T1 ảnh 004; T7 ảnh 046.
 
 ## Việc An cần làm
-
-1. T13: đổi group sang `information` (nếu đúng là biển chỉ dẫn làn xe buýt); kiểm tra T7 (biển giống cạnh bên, cũng đang `mandatory`).
-2. T15: bỏ track drivable `alternative` ở giao lộ không vạch (như gold clip05), hoặc nêu căn cứ có vạch liền.
-3. Biển phụ dưới tam giác (f35–49): quyết định có tạo track `supplementary` không (cao ≈ 8–9 px, sát ngưỡng 8 px).
+1. T9 (XML f37–39) và T11 (XML f39–44): đổi color sang green (hoặc nêu lý do giữ unknown).
+2. T1 XML f3: xem lại color và box còn dính bộ đếm.
+3. T7 f46: box so với phần thấy được.
