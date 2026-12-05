@@ -2,13 +2,13 @@
 
 Người chốt: An (Reviewer, Round 2). File gold: `cvat_export/team_clip05_N4_gold.xml` (19 track: 1 drivable, 3 lane, 4 đèn, 11 biển). Đầu vào: `team_clip05_N4_R2_Khanh.xml`, `team_clip05_N4_R2_Quan.xml`, guideline v1 (nháp, 5 CR còn "chờ coach"). Nền của gold là bản R2 Khánh; mỗi chỗ lệch chốt theo v1 sau khi xem frame, không theo bản của ai. Bản R2 Khánh sửa từ bài An, nên các dòng đổi so với bản gốc của An ghi rõ ở cột "Nguồn".
 
-**So sánh hai bản R2** (`iaa_video.py`, bản R2 Quân sau khi gỡ `alternative`): F1 **0,599** (bản đầu của Quân, có `alternative`: 0,532; bản Khánh R2 trước khi bỏ `alternative`: 0,567); drivable 0,000; lane 0,220; đèn 0,842; biển 0,776; κ group 0,428, κ facing 0,498, κ color 0,827.
+**So sánh hai bản R2** (`iaa_video.py`, bản R2 chính thức của Quân sau khi vẽ lại `direct`, commit f49c7eb): F1 **0,740**; drivable **1,000**; lane 0,220; đèn 0,842; biển 0,776; κ group 0,428; κ color 0,827. Các mốc cũ của cặp này: 0,532 (R2 Quân có `alternative`), 0,567, 0,599 (sau khi gỡ `alternative`, `direct` Quân còn hẹp).
 
 ## Quyết định từng chỗ lệch
 
 | # | Track · frame | Chốt | Quy tắc v1 | Nguồn / bằng chứng |
 |---|---|---|---|---|
-| 1 | drivable, f0–49 | 1 `direct` duy nhất, bỏ cả hai `alternative` (bản R2 đầu: Khánh trái, Quân phải; cả hai đã gỡ ở bản R2 hiện tại). Quân dùng `direct` hẹp một làn (IoU với bản Khánh 0,36) | CR-G03-01: `direct` = toàn phần đường cùng chiều; giao lộ không vạch (f0–24) không có `alternative`; `alternative` chỉ khi có vạch làn liền, mà R1/R2 ở f25–49 là vạch đứt; vùng bên trái dải phân cách là làn ngược chiều | Hình `direct` lấy từ bản Khánh, bao lồi để lấp chỗ khuyết quanh xe (taxi f36–49; xe máy f0): v1 "phủ cả phần bị xe che, không khoét lỗ" |
+| 1 | drivable, f0–49 | 1 `direct` duy nhất, bỏ cả hai `alternative` (bản R2 đầu: Khánh trái, Quân phải; cả hai đã gỡ ở bản R2 hiện tại). Quân ban đầu dùng `direct` hẹp một làn (IoU với bản Khánh 0,36); bản chính thức đã vẽ lại phủ toàn phần đường (drivable F1 giữa hai bản R2 = 1,000) | CR-G03-01: `direct` = toàn phần đường cùng chiều; giao lộ không vạch (f0–24) không có `alternative`; `alternative` chỉ khi có vạch làn liền, mà R1/R2 ở f25–49 là vạch đứt; vùng bên trái dải phân cách là làn ngược chiều | Hình `direct` lấy từ bản Khánh, bao lồi để lấp chỗ khuyết quanh xe (taxi f36–49; xe máy f0): v1 "phủ cả phần bị xe che, không khoét lỗ" |
 | 2 | lane R1 (vạch đứt trắng), f25–49 | Dùng polyline của Quân (dài tới đáy ảnh); bỏ bản An/Khánh (dừng ngắn, lệch 9,7 px) | CR-G03-02: vẽ tâm vệt sơn; `dashed` khi thấy ≥ 2 vệt | Zoom f34, f44: các vệt sơn nằm trên đường của Quân; đường của An dừng cách vệt xa nhất ~27 px |
 | 3 | lane R2 (vạch đứt trắng), f25–49 | Dùng polyline của Quân. Bản An/Khánh chỉ vẽ f26–34 và lệch 35,6 px | CR-G03-02 | Zoom f44: vệt sơn bên phải nằm trên đường của Quân |
 | 4 | lane L1 (vạch vàng liền bên trái), f24–32 | Dùng hình của Quân, nhưng `color=yellow` (Quân gán `white`); kết thúc `outside` ở f33 | CR-G03-02: `color` theo màu quan sát | Zoom f24–30: vệt vàng rõ; f33 vạch biến mất sau bồn cây |
@@ -33,7 +33,7 @@ Người chốt: An (Reviewer, Round 2). File gold: `cvat_export/team_clip05_N4_
 | Khánh R1 | 0,578 | 0,709 | 0,301 | 0,683 | 0,591 |
 | Quân R1 | 0,443 | 0,000 | 0,109 | 0,750 | 0,623 |
 | **Khánh R2** | **0,835** | 1,000 | 0,260 | 0,930 | 0,913 |
-| **Quân R2** | **0,681** | 0,000 | 0,949 | 0,780 | 0,737 |
+| **Quân R2** | **0,810** | 1,000 | 0,949 | 0,780 | 0,737 |
 
 Kiểm tra: `check_tracks.py` cho gold 0 major, 191 review; `check_guideline_v0.py` LOI=0, CAN-XEM=18.
 

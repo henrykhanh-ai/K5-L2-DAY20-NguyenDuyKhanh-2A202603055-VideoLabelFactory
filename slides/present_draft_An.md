@@ -23,7 +23,7 @@ Số liệu lấy từ `prelabel_report.md`, `iaa_report.md`, `triage/T5b_CR_off
 
 - Round 1: An, Loan gán clip riêng; Quân Reviewer/QA; Khánh Guideline owner. Cả 4 gán `clip05_N4` độc lập. Round 2 đổi vai: An Reviewer (chốt team-gold), Quân Guideline owner, Loan và Khánh Annotator.
 - Sơ đồ 6 bước: guideline v0 → pre-label → gán độc lập → IAA v0 → triage + form CR → QA + quyết định.
-- Điều làm khác: IAA phát hiện bản clip05 của An và Quân gần như trùng nhau (drivable F1 0,99; đèn 51/51 trùng; biển 184/184 trùng). Nhóm cho An làm lại từ pre-label, Quân sửa bản mình. Sau đó An v2 so với An v1 F1 0,337; An v2 so với Quân v2 F1 0,307, nên coi là độc lập.
+- Điều làm khác: IAA phát hiện bản clip05 của An và Quân gần như trùng nhau (đèn 51/51 trùng; biển 184/184 trùng). Nhóm cho An làm lại từ pre-label, Quân sửa bản mình. Sau đó An v2 so với An v1 F1 0,337; An v2 so với Quân v2 F1 0,307, nên coi là độc lập.
 - Kết quả IAA v0 (6 cặp): F1 TB 0,461; drivable 0,403; lane 0,298; đèn 0,528; biển 0,537.
 
 ## Slide 4 — 2 edge case tiêu biểu (≈ 60 s)

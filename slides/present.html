@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nhóm G03 — Xưởng nhãn video Road/SVM</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #fff; }
+body { font-family: "Helvetica Neue", Arial, sans-serif; color: #1c2a39; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.slide { width: 1280px; height: 720px; padding: 44px 64px 40px; position: relative; page-break-after: always; overflow: hidden; background: #fff; }
+.slide.z > :not(.top):not(.foot) { zoom: 1.2; }
+.slide:last-child { page-break-after: auto; }
+.top { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 3px solid #0f766e; padding-bottom: 12px; margin-bottom: 22px; }
+.top h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.3px; }
+.top .tag { font-size: 15px; color: #5b6b7b; }
+.foot { position: absolute; left: 64px; right: 64px; bottom: 18px; font-size: 12px; color: #8a97a5; display: flex; justify-content: space-between; }
+ul { list-style: none; }
+li { font-size: 19px; line-height: 1.38; margin-bottom: 10px; padding-left: 20px; position: relative; }
+li::before { content: ""; position: absolute; left: 0; top: 11px; width: 8px; height: 8px; background: #0f766e; border-radius: 2px; }
+b { font-weight: 700; }
+.cols { display: grid; gap: 36px; }
+.c2 { grid-template-columns: 1fr 1fr; }
+.c32 { grid-template-columns: 1.15fr 1fr; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+.stat { background: #f2f7f6; border-radius: 10px; padding: 12px 14px; }
+.stat .n { font-size: 34px; font-weight: 700; color: #0f766e; line-height: 1.05; }
+.stat .l { font-size: 14px; color: #4a5a6a; margin-top: 4px; }
+.stat.bad .n { color: #b42318; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; }
+th { text-align: left; font-weight: 600; color: #4a5a6a; border-bottom: 2px solid #c8d3d0; padding: 7px 8px; font-size: 14px; }
+td { padding: 7px 8px; border-bottom: 1px solid #e3e9e8; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tr.hl td { background: #fff4e5; font-weight: 600; }
+.note { font-size: 14px; color: #5b6b7b; margin-top: 10px; line-height: 1.4; }
+.steps { display: flex; gap: 8px; margin: 4px 0 24px; }
+.step { flex: 1; background: #0f766e; color: #fff; border-radius: 8px; padding: 12px 10px; font-size: 15px; line-height: 1.25; position: relative; text-align: center; }
+.step span { display: block; font-size: 12px; opacity: .8; margin-bottom: 3px; }
+.step.b { background: #1d4e89; }
+.box { background: #f2f7f6; border-left: 5px solid #0f766e; border-radius: 6px; padding: 14px 18px; }
+.box h3 { font-size: 17px; margin-bottom: 8px; }
+.box.warn { background: #fff4e5; border-left-color: #d97706; }
+.bar { display: grid; grid-template-columns: 110px 1fr 56px; align-items: center; gap: 10px; margin: 7px 0; font-size: 15px; }
+.bar .t { height: 20px; background: #eaf0ef; border-radius: 4px; position: relative; }
+.bar .f { height: 20px; border-radius: 4px; background: #94a3b8; }
+.bar .f.r2 { background: #0f766e; }
+.bar .v { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+.ec { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.ec h2 { font-size: 21px; margin-bottom: 8px; }
+.ec .meta { font-size: 15px; color: #5b6b7b; margin-bottom: 8px; }
+.ec p { font-size: 16.5px; line-height: 1.4; margin-bottom: 8px; }
+.crop { width: 100%; border-radius: 6px; border: 1px solid #d5dedd; background-repeat: no-repeat; position: relative; }
+.crop span { position: absolute; left: 8px; top: 6px; background: rgba(15,23,42,.78); color: #fff; font-size: 13px; padding: 2px 8px; border-radius: 4px; }
+.ec img { width: 100%; border-radius: 6px; border: 1px solid #d5dedd; margin-top: 6px; }
+.pill { display: inline-block; font-size: 13px; padding: 2px 9px; border-radius: 99px; background: #e0f2f1; color: #0f766e; font-weight: 600; margin-right: 6px; }
+.pill.w { background: #fff1d6; color: #9a5b00; }
+.big { font-size: 46px; font-weight: 800; color: #b42318; line-height: 1; }
+</style>
+</head>
+<body>
+
+<!-- Slide 1 -->
+<section class="slide z">
+  <div class="top"><h1>1 · Clip và pre-label</h1><div class="tag">Nhóm G03 · Road / SVM · An</div></div>
+  <div class="stats">
+    <div class="stat"><div class="n">1,6 %</div><div class="l">accept (12 / 768 track)</div></div>
+    <div class="stat"><div class="n">12,2 %</div><div class="l">edit (94 track)</div></div>
+    <div class="stat bad"><div class="n">86,2 %</div><div class="l">delete (662 track)</div></div>
+    <div class="stat bad"><div class="n">42</div><div class="l">missed (phải vẽ thêm)</div></div>
+  </div>
+  <div class="cols c2" style="grid-template-columns: 1.1fr 1fr;">
+    <div>
+      <ul>
+        <li><b>7 clip dashcam</b> 10 s, 5 fps, 50 frame (Hà Nội, TP.HCM): đường có vạch, giao lộ có đèn, dải phân cách đỏ-trắng, nhiều biển. Overlap: <b>clip05_N4</b>.</li>
+        <li><b>4 lớp:</b> lane, drivable, traffic_light, traffic_sign. Không gán xe, người, vỉa, crosswalk.</li>
+        <li><b>Model:</b> Mask2Former (Mapillary Vistas) mỗi 5 frame + SAM 2.1 lan mask qua 50 frame: 555 track, ~28 phút.</li>
+        <li><b>Bỏ sót nhiều nhất:</b> biển nhỏ và bảng chữ (22), đèn người đi bộ và đèn phụ (11). Mọi thuộc tính phải gán tay.</li>
+        <li><b>Quyết định:</b> dùng pre-label chỉ để lấy vị trí, gán lại 100 % thuộc tính.</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <tr><th>Lớp</th><th class="n">accept</th><th class="n">edit</th><th class="n">delete</th><th class="n">missed</th></tr>
+        <tr><td>lane</td><td class="n">4</td><td class="n">21</td><td class="n">173</td><td class="n">2</td></tr>
+        <tr><td>drivable</td><td class="n">6</td><td class="n">6</td><td class="n">187</td><td class="n">7</td></tr>
+        <tr><td>traffic_light</td><td class="n">0</td><td class="n">22</td><td class="n">126</td><td class="n">11</td></tr>
+        <tr class="hl"><td>traffic_sign</td><td class="n">2</td><td class="n">45</td><td class="n">176</td><td class="n">22</td></tr>
+      </table>
+      <p class="note">Lỗi thừa lớn nhất: drivable vỡ mảnh (11–58 track mỗi clip), tách ID một đèn thành 2–4 track, nhận nhầm logo YouTube thành biển.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Nguồn: prelabel_report.md</span><span>1 / 5</span></div>
+</section>
+
+<!-- Slide 2 -->
+<section class="slide z">
+  <div class="top"><h1>2 · Quy trình và phân vai</h1><div class="tag">6 bước · 2 vòng</div></div>
+  <div class="steps">
+    <div class="step"><span>1</span>Guideline v0</div>
+    <div class="step"><span>2</span>Pre-label</div>
+    <div class="step"><span>3</span>Gán độc lập</div>
+    <div class="step"><span>4</span>IAA v0</div>
+    <div class="step b"><span>5</span>Triage + form CR</div>
+    <div class="step b"><span>6</span>QA + quyết định</div>
+  </div>
+  <div class="cols c2">
+    <div>
+      <table>
+        <tr><th>Thành viên</th><th>Round 1</th><th>Round 2</th></tr>
+        <tr><td>An</td><td>Annotator (clip01, clip04)</td><td>Reviewer, chốt team-gold</td></tr>
+        <tr><td>Loan</td><td>Annotator (clip02, clip06)</td><td>Annotator</td></tr>
+        <tr><td>Quân</td><td>Reviewer / QA (clip03)</td><td>Guideline owner</td></tr>
+        <tr><td>Khánh</td><td>Guideline owner (clip07)</td><td>Annotator</td></tr>
+      </table>
+      <p class="note">Cả 4 người gán clip05_N4 độc lập trước khi so.</p>
+    </div>
+    <div>
+      <div class="box warn">
+        <h3>Điều làm khác: IAA bắt được bản trùng</h3>
+        <ul>
+          <li style="font-size:17px;">Bản clip05 của An và Quân gần như trùng: F1 tổng <b>0,894</b>, đèn khớp <b>51/51</b>, biển khớp <b>184/184</b> (không độc lập).</li>
+          <li style="font-size:17px;">Nhóm cho An làm lại từ pre-label, Quân sửa bản mình. An v2 so An v1: F1 <b>0,337</b>; An v2 so Quân v2: <b>0,307</b> → độc lập.</li>
+        </ul>
+      </div>
+      <div class="box" style="margin-top:14px;">
+        <h3>Quy tắc buổi</h3>
+        <p style="font-size:16px;line-height:1.4;">Mọi thay đổi quy tắc đi qua form CR; mỗi dòng changelog trỏ một mã CR. 5 form CR-G03-01…05.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Nguồn: iaa_report.md, changelog.md</span><span>2 / 5</span></div>
+</section>
+
+<!-- Slide 3 -->
+<section class="slide z">
+  <div class="top"><h1>3 · Đồng thuận v0 → v1</h1><div class="tag">clip05_N4 · IoU ≥ 0,5 · polyline ≤ 5 px</div></div>
+  <div class="cols c2">
+    <div>
+      <table>
+        <tr><th>Chỉ số</th><th class="n">v0 Quân–Khánh</th><th class="n">v1 Khánh–Quân</th></tr>
+        <tr><td>F1 tổng</td><td class="n">0,297</td><td class="n">0,740</td></tr>
+        <tr class="hl"><td>lane F1</td><td class="n">0,153</td><td class="n">0,220</td></tr>
+        <tr><td>drivable F1</td><td class="n">0,000</td><td class="n">1,000</td></tr>
+        <tr><td>traffic_light F1</td><td class="n">0,882</td><td class="n">0,842</td></tr>
+        <tr><td>traffic_sign F1</td><td class="n">0,339</td><td class="n">0,776</td></tr>
+        <tr><td>κ color (đèn)</td><td class="n">0,326</td><td class="n">0,827</td></tr>
+        <tr class="hl"><td>κ group (biển)</td><td class="n">0,125</td><td class="n">0,428</td></tr>
+        <tr><td>κ facing</td><td class="n">1,000</td><td class="n">0,498</td></tr>
+        <tr><td>Lệch polyline (px)</td><td class="n">3,35</td><td class="n">2,67</td></tr>
+      </table>
+      <p class="note">IAA v1 chỉ có <b>1 cặp độc lập</b> (Khánh–Quân), so đúng cặp đó ở v0; R2 của An và Loan chưa có nên chưa so với TB 6 cặp v0 (F1 0,461). Gold chỉ là tham chiếu.</p>
+    </div>
+    <div>
+      <div style="font-size:16px;font-weight:600;margin-bottom:6px;">F1 so với team-gold</div>
+      <div class="bar"><span>Quân R1</span><div class="t"><div class="f" style="width:44.3%"></div></div><span class="v">0,443</span></div>
+      <div class="bar"><span>Khánh R1</span><div class="t"><div class="f" style="width:57.8%"></div></div><span class="v">0,578</span></div>
+      <div class="bar"><span>An R1</span><div class="t"><div class="f" style="width:62%"></div></div><span class="v">0,620</span></div>
+      <div class="bar"><span>Loan R1</span><div class="t"><div class="f" style="width:77.2%"></div></div><span class="v">0,772</span></div>
+      <div class="bar"><span>Quân R2</span><div class="t"><div class="f r2" style="width:81%"></div></div><span class="v">0,810</span></div>
+      <div class="bar"><span>Khánh R2</span><div class="t"><div class="f r2" style="width:83.5%"></div></div><span class="v">0,835</span></div>
+      <div class="box" style="margin-top:16px;">
+        <h3>Còn thấp ở v1: lane (0,220), κ group (0,428)</h3>
+        <p style="font-size:15.5px;line-height:1.4;">Drivable đã lên <b>1,000</b> sau khi hai bản R2 cùng bỏ <i>alternative</i> và phủ toàn phần đường cùng chiều (CR-G03-01). Lane: Quân vẽ dài tới đáy ảnh (so với gold 0,949), Khánh vẽ ngắn và chỉ f26–34. κ group còn dưới 0,6 vì Khánh gán <i>warning</i>/<i>other</i> ở các biển gold chốt <i>prohibitory</i>/<i>mandatory</i>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Nguồn: iaa_v1/IAA_v1_report.md, triage/gold_notes_clip05.md</span><span>3 / 5</span></div>
+</section>
+
+<!-- Slide 4 -->
+<section class="slide">
+  <div class="top"><h1>4 · Hai edge case tiêu biểu</h1><div class="tag">5 form CR-G03 · trạng thái: chờ coach</div></div>
+  <div class="ec">
+    <div>
+      <h2><span class="pill">EC-1</span>Drivable ở giao lộ không vạch</h2>
+      <div class="meta">clip05_N4 f0–49 · form <b>CR-G03-01</b> · duyệt: chờ coach</div>
+      <p><b>Hai cách đọc “làn đang đi”:</b> An, Loan: 1 <i>direct</i> phủ cả mặt đường. Quân: direct hẹp + alternative phải. Khánh: direct + alternative trái. Hệ quả: drivable F1 TB <b>0,40</b>; Quân so 3 người = <b>0,00</b>.</p>
+      <p><b>Quy tắc v1:</b> direct = toàn phần đường cùng chiều; alternative chỉ khi có vạch làn liền; giao lộ không vạch không có alternative.</p>
+      <div class="crop" style="width:480px;aspect-ratio:576/189;margin-top:6px;background-image:url(../triage/evidence/c1_drivable_f25.png);background-size:300% 200%;background-position:100% 0%"><span>An · 1 direct rộng</span></div>
+      <div class="crop" style="width:480px;aspect-ratio:576/189;margin-top:6px;background-image:url(../triage/evidence/c1_drivable_f25.png);background-size:300% 200%;background-position:0% 100%"><span>Quân · direct hẹp + alternative</span></div>
+    </div>
+    <div>
+      <h2><span class="pill w">EC-2</span>Đèn mặt sau bị che suốt đời</h2>
+      <div class="meta">clip05_N4 f32–35 · form <b>CR-G03-05</b> · duyệt: chờ coach</div>
+      <p><b>Vấn đề:</b> <i>check_tracks.py</i> coi <i>occluded</i> là “không thấy”, báo QCV-21 major cho nhãn hợp lệ; Quân và Khánh không vẽ cụm đèn này.</p>
+      <p><b>Quy tắc v1:</b> <i>occluded</i> = bị che một phần nhưng vẫn thấy; track occluded suốt đời hợp lệ nếu phần thấy ≥ 8 px; chỉ <i>outside</i> là không thấy. Script đã sửa theo (QCV-21 chỉ còn mức review).</p>
+      <div class="crop" style="width:100%;aspect-ratio:2/1;margin-top:6px;background-image:url(../triage/evidence/c8_backlights_f33.png);background-size:300% 200%;background-position:50% 0%"><span>Loan · 2 cụm đèn mặt sau (f33)</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>CR-G03-01 drivable · 02 lane · 03 màu đèn và nhóm biển · 04 overlay/logo · 05 occluded suốt đời</span><span>4 / 5</span></div>
+</section>
+
+<!-- Slide 5 -->
+<section class="slide z">
+  <div class="top"><h1>5 · Quyết định và bài học</h1><div class="tag">QA mẫu clip riêng của An</div></div>
+  <div class="cols" style="grid-template-columns: 1fr 1.1fr;">
+    <div>
+      <div class="box warn" style="padding:18px 22px;">
+        <div style="font-size:15px;color:#5b6b7b;margin-bottom:6px;">Quyết định hiện tại (QA vòng 4, decision.md)</div>
+        <div class="big" style="color:#b45309;">HOLD</div>
+        <p style="font-size:17px;line-height:1.45;margin-top:10px;">Mẫu mới <b>60 shape</b>: PASS <b>57</b> · Major <b>3 (5,00 %)</b> · Minor 0 · Severe 0 · chưa xác minh 0. Major không vượt ngưỡng 5 % nên không Rework, nhưng chưa Release.</p>
+      </div>
+      <table style="margin-top:12px;font-size:15px;">
+        <tr><th>Vòng</th><th class="n">PASS</th><th class="n">Major</th><th class="n">%</th></tr>
+        <tr><td>1 (04/12)</td><td class="n">43</td><td class="n">13</td><td class="n">21,67</td></tr>
+        <tr><td>2 (sau 5c78241)</td><td class="n">54</td><td class="n">2</td><td class="n">3,33</td></tr>
+        <tr><td>3 (sau c4560f3)</td><td class="n">56</td><td class="n">4</td><td class="n">6,67</td></tr>
+        <tr><td>4 (sau 84d7a5c, mẫu mới)</td><td class="n">57</td><td class="n">3</td><td class="n">5,00</td></tr>
+      </table>
+      <p class="note" style="margin-top:10px;">3 Major còn lại: T9 và T11 gán <i>color=unknown</i> dù đèn xanh sáng. Vòng 4 lấy mẫu mới nên không so trực tiếp với vòng 1–3. Ngoài mẫu còn 9 shape cùng lỗi: thêm 1 Major nữa là thành Rework (6,67 %).</p>
+    </div>
+    <div>
+      <div class="box">
+        <h3>Rủi ro còn lại</h3>
+        <ul>
+          <li style="font-size:16.5px;">Guideline v1 là bản nháp: 5 CR còn “chờ coach”; CR bị từ chối thì quy tắc v0 hoàn lại.</li>
+          <li style="font-size:16.5px;">Chưa lên Release: còn sửa màu đèn T9/T11, CR chờ coach, QA mới chỉ gồm clip01 và clip04.</li>
+          <li style="font-size:16.5px;">Quy tắc “vạch làn liền” dễ đọc thành “vạch nhìn thấy” (ảnh hưởng alternative).</li>
+        </ul>
+      </div>
+      <div class="box" style="margin-top:14px;">
+        <h3>Bài học (kèm số liệu)</h3>
+        <ul>
+          <li style="font-size:16.5px;">Làm độc lập mới có IAA thật: 2 bản trùng (F1 <b>0,894</b>; đèn <b>51/51</b>, biển <b>184/184</b>); làm lại còn F1 <b>0,307</b>.</li>
+          <li style="font-size:16.5px;">Quy tắc thiếu định nghĩa gây lệch nhiều nhất: lane F1 <b>0,298</b>, κ group <b>0,292</b>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Nguồn: decision.md, qc2_sheet.csv, iaa_report.md</span><span>5 / 5</span></div>
+</section>
+
+</body>
+</html>
