@@ -1,8 +1,8 @@
 # gold_notes — team-gold clip05_N4 (T6b)
 
-Người chốt: An (Reviewer, Round 2). File gold: `cvat_export/team_clip05_N4_gold.xml` (16 track: 1 drivable, 3 lane, 4 đèn, 8 biển). Đầu vào: `team_clip05_N4_R2_Khanh.xml`, `team_clip05_N4_R2_Quan.xml`, guideline v1 (nháp, 5 CR còn "chờ coach"). Nền của gold là bản R2 Khánh; mỗi chỗ lệch chốt theo v1 sau khi xem frame, không theo bản của ai. Bản R2 Khánh sửa từ bài An, nên các dòng đổi so với bản gốc của An ghi rõ ở cột "Nguồn".
+Người chốt: An (Reviewer, Round 2). File gold: `cvat_export/team_clip05_N4_gold.xml` (19 track: 1 drivable, 3 lane, 4 đèn, 11 biển). Đầu vào: `team_clip05_N4_R2_Khanh.xml`, `team_clip05_N4_R2_Quan.xml`, guideline v1 (nháp, 5 CR còn "chờ coach"). Nền của gold là bản R2 Khánh; mỗi chỗ lệch chốt theo v1 sau khi xem frame, không theo bản của ai. Bản R2 Khánh sửa từ bài An, nên các dòng đổi so với bản gốc của An ghi rõ ở cột "Nguồn".
 
-**So sánh hai bản R2** (`iaa_video.py`): F1 0,532; drivable 0,000; lane 0,220; đèn 0,842; biển 0,776; κ group 0,428, κ facing 0,498, κ color 0,827.
+**So sánh hai bản R2** (`iaa_video.py`, bản R2 Quân sau khi gỡ `alternative`): F1 0,567; (bản đầu của Quân, có `alternative`: F1 0,532); drivable 0,000; lane 0,220; đèn 0,842; biển 0,776; κ group 0,428, κ facing 0,498, κ color 0,827.
 
 ## Quyết định từng chỗ lệch
 
@@ -32,8 +32,8 @@ Người chốt: An (Reviewer, Round 2). File gold: `cvat_export/team_clip05_N4_
 | Loan R1 | 0,772 | 1,000 | 0,221 | 0,819 | 0,896 |
 | Khánh R1 | 0,578 | 0,709 | 0,301 | 0,683 | 0,591 |
 | Quân R1 | 0,443 | 0,000 | 0,109 | 0,750 | 0,623 |
-| **Khánh R2** | **0,791** | 0,714 | 0,260 | 0,930 | 0,916 |
-| **Quân R2** | **0,640** | 0,000 | 0,949 | 0,780 | 0,738 |
+| **Khánh R2** | **0,790** | 0,714 | 0,260 | 0,930 | 0,913 |
+| **Quân R2** | **0,681** | 0,000 | 0,949 | 0,780 | 0,737 |
 
 Kiểm tra: `check_tracks.py` cho gold 0 major, 191 review; `check_guideline_v0.py` LOI=0, CAN-XEM=18.
 
