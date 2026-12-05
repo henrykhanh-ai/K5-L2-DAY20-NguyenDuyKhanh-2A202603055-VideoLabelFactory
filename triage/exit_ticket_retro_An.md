@@ -1,6 +1,6 @@
 # Exit ticket và Retro — An (G03)
 
-Số liệu lấy từ repo tại origin/main (05/12): `iaa_report.md`, `iaa_v1/IAA_v1_report.md` (f49c7eb), `decision.md` (af93b86), `triage/gold_notes_clip05.md`. Phần "Điều tôi đổi cách làm" là nhận định cá nhân, An cần đọc lại và sửa theo ý mình trước khi nộp.
+Số liệu lấy từ repo tại origin/main (05/12): `iaa_report.md`, `iaa_v1/IAA_v1_report.md` (f49c7eb), `decision.md` (af93b86), `triage/gold_notes_clip05.md`.
 
 ## Exit ticket (3 câu, nộp qua form của coach)
 
@@ -31,9 +31,8 @@ Số liệu lấy từ repo tại origin/main (05/12): `iaa_report.md`, `iaa_v1/
 - **Làm R2 của An và Loan trên clip05** để IAA v1 đủ 6 cặp (hiện mới 1/6 cặp Khánh–Quân, F1 0,297 → 0,740, chưa kết luận "đạt").
 - **Xin coach làm rõ:** cách đọc "vạch làn liền" (6 shape drivable chờ CR-G03-01 chưa tính vào lỗi), định nghĩa QC2-13…20 và bảng severity; Khánh xác nhận 2 lỗi nhẹ của An (QC1-08 hay QC1-07), vì nếu xếp thành lỗi chính thì Major 6/60 = 10,00 %.
 
-## Điều tôi đổi cách làm sau lab (An điền)
+## Điều tôi đổi cách làm sau lab
 
-Gợi ý theo diễn biến thật, An sửa lại cho đúng ý:
-- Chạy `iaa_video.py` giữa các bản **ngay sau khi gán**, trước khi nộp, để phát hiện bản trùng sớm (lần này phát hiện sau khi đã nộp).
-- Sửa theo **track** (cả đoạn), không chỉ theo shape được QA chỉ ra (lỗi màu đèn T9/T11 tái xuất hiện ở frame khác).
-- Không sửa theo phản xạ khi quy tắc còn mơ hồ (T13/T15 phụ thuộc CR chưa duyệt); ghi edge case rồi mới sửa.
+- Lần sau tôi sẽ chạy `iaa_video.py` giữa các bản ngay sau khi gán, không đợi đến lúc nộp. Lần này bản clip05 của tôi và của Quân trùng gần hết (F1 0,894, đèn 51/51, biển 184/184) mà tôi chỉ phát hiện sau khi đã nộp, nên phải làm lại.
+- Khi QA chỉ ra một lỗi, tôi sẽ sửa cả track chứ không chỉ shape bị nêu. Lỗi màu đèn T9 và T11 ở clip04 tái xuất hiện ở các frame khác vì tôi chỉ sửa đúng chỗ được chỉ ra.
+- Khi quy tắc còn mơ hồ (như T13 và T15 phụ thuộc CR chưa duyệt), tôi sẽ ghi edge case và gửi form trước rồi mới sửa nhãn, không sửa theo phản xạ.
