@@ -196,25 +196,25 @@ tr.hl td { background: #fff4e5; font-weight: 600; }
   <div class="cols" style="grid-template-columns: 1fr 1.1fr;">
     <div>
       <div class="box warn" style="padding:18px 22px;">
-        <div style="font-size:15px;color:#5b6b7b;margin-bottom:6px;">Quyết định hiện tại (QA vòng 4, decision.md)</div>
-        <div class="big" style="color:#b45309;">HOLD</div>
-        <p style="font-size:17px;line-height:1.45;margin-top:10px;">Mẫu mới <b>60 shape</b>: PASS <b>57</b> · Major <b>3 (5,00 %)</b> · Minor 0 · Severe 0 · chưa xác minh 0. Major không vượt ngưỡng 5 % nên không Rework, nhưng chưa Release.</p>
+        <div style="font-size:15px;color:#5b6b7b;margin-bottom:6px;">Quyết định Release / Hold / Rework</div>
+        <div class="big" style="color:#5b6b7b;font-size:38px;">Chờ QA chéo chung</div>
+        <p style="font-size:17px;line-height:1.45;margin-top:10px;">QA làm lại một lượt kiểm chéo (không QA clip của mình), ≥ 60 nhãn từ 6 clip riêng, cùng seed 20. Quyết định sẽ điền sau khi Loan gộp mẫu và viết <i>decision.md</i>.</p>
       </div>
       <table style="margin-top:12px;font-size:15px;">
-        <tr><th>Vòng</th><th class="n">PASS</th><th class="n">Major</th><th class="n">%</th></tr>
-        <tr><td>1 (04/12)</td><td class="n">43</td><td class="n">13</td><td class="n">21,67</td></tr>
-        <tr><td>2 (sau 5c78241)</td><td class="n">54</td><td class="n">2</td><td class="n">3,33</td></tr>
-        <tr><td>3 (sau c4560f3)</td><td class="n">56</td><td class="n">4</td><td class="n">6,67</td></tr>
-        <tr><td>4 (sau 84d7a5c, mẫu mới)</td><td class="n">57</td><td class="n">3</td><td class="n">5,00</td></tr>
+        <tr><th>QA clip04 trước đây (Loan)</th><th class="n">PASS</th><th class="n">Major</th><th class="n">%</th></tr>
+        <tr><td>Vòng 1 (04/12)</td><td class="n">43</td><td class="n">13</td><td class="n">21,67</td></tr>
+        <tr><td>Vòng 2 (sau 5c78241)</td><td class="n">54</td><td class="n">2</td><td class="n">3,33</td></tr>
+        <tr><td>Vòng 3 (sau c4560f3)</td><td class="n">56</td><td class="n">4</td><td class="n">6,67</td></tr>
+        <tr><td>Vòng 4 (mẫu mới, sau 84d7a5c)</td><td class="n">57</td><td class="n">3</td><td class="n">5,00</td></tr>
       </table>
-      <p class="note" style="margin-top:10px;">3 Major còn lại: T9 và T11 gán <i>color=unknown</i> dù đèn xanh sáng. Vòng 4 lấy mẫu mới nên không so trực tiếp với vòng 1–3. Ngoài mẫu còn 9 shape cùng lỗi: thêm 1 Major nữa là thành Rework (6,67 %).</p>
+      <p class="note" style="margin-top:10px;">4 vòng trên chỉ phủ clip01 và clip04 nên chưa đại diện cho cả lô; vòng 4 lấy mẫu mới nên không so trực tiếp với vòng 1–3.</p>
     </div>
     <div>
       <div class="box">
         <h3>Rủi ro còn lại</h3>
         <ul>
           <li style="font-size:16.5px;">Guideline v1 là bản nháp: 5 CR còn “chờ coach”; CR bị từ chối thì quy tắc v0 hoàn lại.</li>
-          <li style="font-size:16.5px;">Chưa lên Release: còn sửa màu đèn T9/T11, CR chờ coach, QA mới chỉ gồm clip01 và clip04.</li>
+          <li style="font-size:16.5px;">Chưa lên Release: còn sửa màu đèn T9/T11, CR chờ coach, QA chéo chung 6 clip chưa xong.</li>
           <li style="font-size:16.5px;">Quy tắc “vạch làn liền” dễ đọc thành “vạch nhìn thấy” (ảnh hưởng alternative).</li>
         </ul>
       </div>
