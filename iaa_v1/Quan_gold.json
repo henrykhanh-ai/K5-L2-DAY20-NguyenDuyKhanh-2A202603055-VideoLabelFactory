@@ -1,0 +1,56 @@
+{
+  "overall": {
+    "a_objects": 392,
+    "b_objects": 378,
+    "matches": 262,
+    "precision": 0.6931216931216931,
+    "recall": 0.6683673469387755,
+    "f1": 0.6805194805194805
+  },
+  "per_class": {
+    "drivable": {
+      "a": 50,
+      "b": 50,
+      "tp": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "lane": {
+      "a": 59,
+      "b": 59,
+      "tp": 56,
+      "precision": 0.9491525423728814,
+      "recall": 0.9491525423728814,
+      "f1": 0.9491525423728814
+    },
+    "traffic_light": {
+      "a": 54,
+      "b": 69,
+      "tp": 48,
+      "precision": 0.6956521739130435,
+      "recall": 0.8888888888888888,
+      "f1": 0.7804878048780488
+    },
+    "traffic_sign": {
+      "a": 229,
+      "b": 200,
+      "tp": 158,
+      "precision": 0.79,
+      "recall": 0.6899563318777293,
+      "f1": 0.7365967365967366
+    }
+  },
+  "kappa": {
+    "color": 0.8472834067547724,
+    "facing": 1.0,
+    "group": 1.0,
+    "kind": null,
+    "position": 1.0,
+    "style": 1.0,
+    "type": null
+  },
+  "mean_polyline_deviation_px": 0.44767317477288515,
+  "attribute_transitions": 8,
+  "id_mapping_disagreements": 0
+}
