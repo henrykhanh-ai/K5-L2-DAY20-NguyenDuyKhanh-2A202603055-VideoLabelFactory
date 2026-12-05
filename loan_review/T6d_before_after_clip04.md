@@ -49,3 +49,7 @@ Ngoài mẫu (không tính vào 60 shape, cùng kiểu lỗi): T9 ảnh 38–40 
 1. T9 (XML f37–39) và T11 (XML f39–44): đổi color sang green (hoặc nêu lý do giữ unknown).
 2. T1 XML f3: xem lại color và box còn dính bộ đếm.
 3. T7 f46: box so với phần thấy được.
+
+## Bối cảnh IAA v1 hiện hành (không ảnh hưởng kết quả QA)
+
+IAA v1 chính thức (`iaa_v1/IAA_v1_report.md`, f49c7eb; R2 Quân 18 track, MD5 `1927f215…`), cặp độc lập Khánh–Quân so với v0 cùng cặp: F1 0,297 → 0,740; drivable 0,000 → 1,000; lane 0,153 → 0,220; đèn 0,882 → 0,842; biển 0,339 → 0,776; κ color 0,326 → 0,827; κ group 0,125 → 0,428; κ facing 1,000 → 0,498. Mới 1/6 cặp. IAA tăng không làm đổi QA vòng 4: PASS 57, Major 3 (5,00%), Severe 0 → Hold.
