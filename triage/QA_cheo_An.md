@@ -24,5 +24,5 @@ Chi tiết từng shape: `triage/qc2_sheet_An_clip02_clip06.csv` (cột giống 
 ## Hạn chế
 - Mẫu An chỉ 20 shape; quyết định chung phải gộp với 40 shape trở lên của Loan (clip01, 03, 04, 07) để đủ ≥ 60.
 - Kiểm bằng mắt trên ảnh 1280 px, shape nhỏ (< 12 px) khó chắc chắn.
-- Cột `error_code` của 2 dòng Minor ghi "(chờ map mã Phiếu QC2)": repo không có bảng nghĩa QC1-01…12 và QC2-13…20, nên cần Loan hoặc Khánh gán mã đúng theo Phiếu QC2 trên Drive.
+- Mã lỗi: chỉ dùng QC1-01…12, QC2-13…20, QCV-21…24 (không dùng QCD). Trích đề trên Drive không có bảng nghĩa QC1/QC2, nên 2 dòng Minor ghi **QC1-08** theo cách Loan dùng trong `qc2_sheet.csv` (hình/box không sát vật). Loan hoặc Khánh xác nhận mã này, nếu khác thì sửa cột `error_code`.
 - Kết luận (Release, Hold, Rework) do Loan viết trong `decision.md` sau khi gộp mẫu, không phải ở đây.
