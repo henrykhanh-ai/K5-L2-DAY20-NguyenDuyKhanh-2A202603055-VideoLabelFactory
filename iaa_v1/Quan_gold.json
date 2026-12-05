@@ -2,19 +2,19 @@
   "overall": {
     "a_objects": 392,
     "b_objects": 378,
-    "matches": 262,
-    "precision": 0.6931216931216931,
-    "recall": 0.6683673469387755,
-    "f1": 0.6805194805194805
+    "matches": 312,
+    "precision": 0.8253968253968254,
+    "recall": 0.7959183673469388,
+    "f1": 0.8103896103896103
   },
   "per_class": {
     "drivable": {
       "a": 50,
       "b": 50,
-      "tp": 0,
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0
+      "tp": 50,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
     },
     "lane": {
       "a": 59,
@@ -42,6 +42,7 @@
     }
   },
   "kappa": {
+    "area_type": null,
     "color": 0.8472834067547724,
     "facing": 1.0,
     "group": 1.0,
