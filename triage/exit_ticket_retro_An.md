@@ -1,6 +1,6 @@
 # Exit ticket và Retro — An (G03)
 
-Bản này theo đề mới của coach (`Lab_Day_20.html`, sửa 05/12 12:46). Số liệu lấy từ repo tại origin/main (05/12): `iaa_report.md`, `iaa_v1/IAA_v1_report.md` (f49c7eb), `decision.md`, `triage/gold_notes_clip05.md`. Phần "Điều tôi đổi cách làm" là nhận định cá nhân, An cần đọc lại và sửa theo ý mình trước khi nộp.
+Số liệu lấy từ repo tại origin/main (05/12): `iaa_report.md`, `iaa_v1/IAA_v1_report.md` (f49c7eb), `decision.md`, `triage/gold_notes_clip05.md`. Phần "Điều tôi đổi cách làm" là nhận định cá nhân, An cần đọc lại và sửa theo ý mình trước khi nộp.
 
 ## Exit ticket (3 câu, nộp qua form của coach)
 
@@ -12,11 +12,9 @@ Bản này theo đề mới của coach (`Lab_Day_20.html`, sửa 05/12 12:46). 
 - Có 3 lần đổi (f4 đỏ → xanh, f5 xanh → đỏ, f6 đỏ → xanh); chỉ lần ở f4 là đổi thật.
 - Flicker = 3 − 1 = **2**.
 
-**Câu 3 · Chọn nguồn video hợp lệ** (đề mới của coach, mục 3 và 10: "chọn nguồn video hợp lệ"). Hợp lệ khi:
-- Tự quay (người quay không phải người lái, điện thoại hoặc camera kẹp giá cố định) hoặc camera hành trình của người thân có đồng ý dùng nội bộ.
-- Video trên mạng có giấy phép Creative Commons ghi rõ trên trang video (CC BY hoặc tương đương), chỉ dùng trong lớp.
-- Không hợp lệ: video YouTube giấy phép chuẩn, video đăng lại trên TikTok hoặc Facebook không rõ chủ, clip tai nạn hoặc "camera giao thông hài", dataset có điều khoản riêng chưa đọc (WoodScape, BDD100K), clip quay khi người quay đang lái, video tua nhanh hoặc quay dọc.
-- (Câu ở bản đề cũ về mục bắt buộc của form CR: chọn A, B, C, E; không chọn tên người làm sai.)
+**Câu 3 · Mục bắt buộc trong form đề xuất:** **A, B, C, E**.
+- A: clip và số frame làm bằng chứng; B: quy tắc hiện hành và vì sao chưa đủ; C: quy tắc đề xuất viết cụ thể; E: ước lượng ảnh hưởng đến nhãn đã gán.
+- Không chọn D (tên người làm sai nhiều nhất): form sửa quy tắc, không phân định lỗi người.
 
 ## Retro (3 câu)
 
@@ -28,11 +26,10 @@ Bản này theo đề mới của coach (`Lab_Day_20.html`, sửa 05/12 12:46). 
 - **Drivable (CR-G03-01):** từ "1 `direct` làn đang đi + tối đa 1 `alternative` mỗi bên" sang "`direct` = toàn phần đường cùng chiều; `alternative` chỉ khi có vạch làn liền; giao lộ không vạch không có `alternative`". F1 drivable của cặp Khánh–Quân: **0,000 → 1,000**; F1 drivable v0 trung bình 6 cặp là 0,403.
 - Kèm theo: bảng ví dụ nhóm biển và ngưỡng màu đèn (CR-G03-03), `dashed` khi thấy ≥ 2 vệt (CR-G03-02).
 
-**3. Nếu thu thập lại dữ liệu, nhóm sẽ thay đổi gì (nguồn, loại cảnh, cách chọn overlap clip)?**
-- **Nguồn:** `sources.csv` có 7 clip nhưng chỉ **5 video gốc khác nhau** (clip04 và clip06 cùng một video, clip05 và clip07 cùng một video); đề yêu cầu 10 video khác nhau, mỗi video một đoạn. Sẽ thu thập đủ 10 video khác nhau (ưu tiên tự quay hoặc camera hành trình có đồng ý) và điền `recorded_date` (hiện trống ở 7/7 dòng).
-- **Quy cách:** nhóm dùng 50 frame (10 s) mỗi clip thay vì 20; coach đã đồng ý cho làm nhiều frame hơn quy định, nên giữ nguyên.
-- **Overlap clip:** đề yêu cầu 2 overlap clip (ít nhất 1 giao lộ có đèn và 1 đoạn vạch mờ hoặc xe máy che nhiều); nhóm chỉ có 1 (clip05_N4). Sẽ chọn 2 clip khó, tránh để hai người cùng giữ pre-label (cặp An–Quân từng trùng F1 0,894).
-- Thêm vào mẫu thử sớm: chạy `iaa_video.py` giữa các bản ngay sau khi gán.
+**3. Nếu có thêm 1 giờ, nhóm sẽ làm gì?**
+- Làm R2 của An và Loan trên clip05 để IAA v1 đủ 6 cặp (hiện mới 1/6 cặp, chưa kết luận "đạt").
+- Sửa màu đèn T9/T11 ở clip04 (9 shape ngoài mẫu cùng lỗi, thêm 1 Major là Rework: 3/60 = 5,00 % → 4/60 = 6,67 %), và QA mẫu chéo thêm clip02, 03, 06, 07 (hiện QA chỉ phủ clip01 và clip04).
+- Hỏi coach cách đọc "vạch làn liền" vì drivable phụ thuộc vào nó.
 
 ## Điều tôi đổi cách làm sau lab (An điền)
 

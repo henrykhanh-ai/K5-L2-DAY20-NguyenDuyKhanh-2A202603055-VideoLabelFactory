@@ -71,10 +71,10 @@ tr.hl td { background: #fff4e5; font-weight: 600; }
   <div class="cols c2" style="grid-template-columns: 1.1fr 1fr;">
     <div>
       <ul>
-        <li><b>Dữ liệu:</b> 7 clip CC BY 3.0 (5 video gốc, 2 kênh YouTube), 10 s / 50 frame, 0 tự quay; overlap: clip05_N4. Coach cho phép dùng nhiều frame hơn quy định (50 thay vì 20).</li>
-        <li><b>4 lớp:</b> lane, drivable, traffic_light, traffic_sign.</li>
+        <li><b>7 clip dashcam</b> 10 s, 5 fps, 50 frame (Hà Nội, TP.HCM): đường có vạch, giao lộ có đèn, dải phân cách đỏ-trắng, nhiều biển. Overlap: <b>clip05_N4</b>.</li>
+        <li><b>4 lớp:</b> lane, drivable, traffic_light, traffic_sign. Không gán xe, người, vỉa, crosswalk.</li>
         <li><b>Model:</b> Mask2Former (Mapillary Vistas) mỗi 5 frame + SAM 2.1 lan mask qua 50 frame: 555 track, ~28 phút.</li>
-        <li><b>Bỏ sót nhiều nhất:</b> biển nhỏ, bảng chữ (22), đèn phụ (11); mọi thuộc tính gán tay.</li>
+        <li><b>Bỏ sót nhiều nhất:</b> biển nhỏ và bảng chữ (22), đèn người đi bộ và đèn phụ (11). Mọi thuộc tính phải gán tay.</li>
         <li><b>Quyết định:</b> dùng pre-label chỉ để lấy vị trí, gán lại 100 % thuộc tính.</li>
       </ul>
     </div>
