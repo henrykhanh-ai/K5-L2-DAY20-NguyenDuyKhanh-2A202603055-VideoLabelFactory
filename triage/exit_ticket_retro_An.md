@@ -30,7 +30,7 @@ Bản này theo đề mới của coach (`Lab_Day_20.html`, sửa 05/12 12:46). 
 
 **3. Nếu thu thập lại dữ liệu, nhóm sẽ thay đổi gì (nguồn, loại cảnh, cách chọn overlap clip)?**
 - **Nguồn:** `sources.csv` có 7 clip nhưng chỉ **5 video gốc khác nhau** (clip04 và clip06 cùng một video, clip05 và clip07 cùng một video); đề yêu cầu 10 video khác nhau, mỗi video một đoạn. Sẽ thu thập đủ 10 video khác nhau (ưu tiên tự quay hoặc camera hành trình có đồng ý) và điền `recorded_date` (hiện trống ở 7/7 dòng).
-- **Quy cách:** đề yêu cầu 20 frame / clip (4 s); nhóm dùng 50 frame (10 s) nên QCD-27 lệch ở 7/7 clip. Sẽ cắt đúng 20 frame.
+- **Quy cách:** nhóm dùng 50 frame (10 s) mỗi clip thay vì 20; coach đã đồng ý cho làm nhiều frame hơn quy định, nên giữ nguyên.
 - **Overlap clip:** đề yêu cầu 2 overlap clip (ít nhất 1 giao lộ có đèn và 1 đoạn vạch mờ hoặc xe máy che nhiều); nhóm chỉ có 1 (clip05_N4). Sẽ chọn 2 clip khó, tránh để hai người cùng giữ pre-label (cặp An–Quân từng trùng F1 0,894).
 - Thêm vào mẫu thử sớm: chạy `iaa_video.py` giữa các bản ngay sau khi gán.
 
